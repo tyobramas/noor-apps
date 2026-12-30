@@ -12,6 +12,7 @@ import {
   Sun,
   X,
 } from "lucide-react";
+import { useTextMotion } from "./useTextMotion";
 import { useEntranceFallback } from "./useEntranceFallback";
 import { HangingTasbih } from "./HangingTasbih";
 import { assetPath } from "@/lib/asset";
@@ -284,6 +285,7 @@ export function HeroSection() {
   const hero = useRef<HTMLElement>(null);
   const touch = useRef<[number, number] | null>(null);
   const index = layers[front];
+  useTextMotion(hero, index);
   const slide = slides[index];
   const back = 1 - front;
   function step(delta: number) {

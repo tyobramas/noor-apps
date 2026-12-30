@@ -58,15 +58,10 @@
     .noor
       :is(
         .summary p,
-        .story h2,
         .story .detail,
-        .central,
         .points article,
         .notes article,
         .phase-example,
-        .chapter > .wrap > h2,
-        .gallery-head h2,
-        .sky .wrap,
         .directory
       ) {
       animation: nq-rise cubic-bezier(0.22, 0.65, 0.25, 1) both;

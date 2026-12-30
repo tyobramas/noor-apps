@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, Grid2X2, X } from "lucide-react";
-import { numberLabel, screenUrl } from "@/lib/screens";
+import { numberLabel, previewUrl, screenUrl } from "@/lib/screens";
 
 const screens = [
   {
@@ -83,8 +83,11 @@ export function ParallaxGallery() {
   const handset = useRef<HTMLButtonElement>(null);
   const caption = useRef<HTMLDivElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
-  const [active, setActive] = useState(0);
-  const [zoom, setZoom] = useState(0);
+  const [{ active, previous }, setScreen] = useState({
+    active: 0,
+    previous: -1,
+  });
+  const [zoom, setZoom] = useState<number | null>(null);
   const [grid, setGrid] = useState(false);
   const current = screens[active];
   const start = useRef<[number, number] | null>(null);
@@ -97,6 +100,26 @@ export function ParallaxGallery() {
       phone = handset.current!,
       label = caption.current!;
     const tiles = Array.from(rail.querySelectorAll("button"));
+    const images = phone.querySelectorAll("img");
+    // Commit the label and image together. A slow decode must never win
+    // against a more recent scroll position or blank out the current screen.
+    function select(index: number) {
+      selected = index;
+      const image = images[index];
+      function show() {
+        if (selected !== index) return;
+        setScreen((old) =>
+          old.active === index ? old : { active: index, previous: old.active },
+        );
+      }
+      if (image.complete && image.naturalWidth) show();
+      else {
+        image.loading = "eager";
+        image.decode().then(show, () => {
+          if (selected === index) selected = -1;
+        });
+      }
+    }
     let progress = 0,
       lastTime = 0;
     let travel = 0,
@@ -129,10 +152,7 @@ export function ParallaxGallery() {
       rail.style.transform = `translate3d(${x - step * slide}px,0,0)`;
       phone.style.transform = `translate3d(${x}px,0,0) perspective(1300px) rotateY(${turn * 14}deg) rotateX(2deg) rotateZ(${-turn * 3}deg) scale(${1 + 0.045 * Math.sin(Math.PI * progress)})`;
       label.style.transform = `translate3d(${Math.max(-limit, Math.min(limit, x))}px,0,0)`;
-      if (index !== selected) {
-        selected = index;
-        setActive(index);
-      }
+      if (index !== selected) select(index);
       tiles.forEach((tile, i) => {
         const distance = Math.abs(i - slide);
         const tileOpacity = String(clamp((distance - 0.18) / 0.38));
@@ -169,6 +189,7 @@ export function ParallaxGallery() {
     );
     observer.observe(box);
     return () => {
+      selected = -1;
       observer.disconnect();
       resize.disconnect();
       window.removeEventListener("scroll", update);
@@ -254,7 +275,7 @@ export function ParallaxGallery() {
                     loading="lazy"
                     decoding="async"
                     alt=""
-                    src={screenUrl(s.key)}
+                    src={previewUrl(s.key)}
                     style={{ objectPosition: "center " + s.pos + "%" }}
                   />
                   <b>
@@ -274,11 +295,17 @@ export function ParallaxGallery() {
             <span>
               {screens.map((s, i) => (
                 <img
-                  className={active === i ? "selected" : undefined}
+                  className={
+                    active === i
+                      ? "selected"
+                      : previous === i
+                        ? "previous"
+                        : undefined
+                  }
                   key={s.key}
-                  loading="lazy"
+                  loading={i === 0 ? "eager" : "lazy"}
                   decoding="async"
-                  src={screenUrl(s.key)}
+                  src={previewUrl(s.key)}
                   alt=""
                 />
               ))}
@@ -351,16 +378,15 @@ export function ParallaxGallery() {
       </div>
       <dialog
         ref={modal}
-        aria-label={screens[zoom].title}
+        aria-label={zoom === null ? undefined : screens[zoom].title}
+        onClose={() => setZoom(null)}
         onClick={(e) => {
           if (e.target === modal.current) modal.current?.close();
         }}
       >
-        <img
-          loading="lazy"
-          src={screenUrl(screens[zoom].key)}
-          alt={screens[zoom].title}
-        />
+        {zoom !== null && (
+          <img src={screenUrl(screens[zoom].key)} alt={screens[zoom].title} />
+        )}
         <button onClick={() => modal.current?.close()}>
           Tutup <X size={17} />
         </button>

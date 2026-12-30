@@ -254,20 +254,15 @@
 }
 .noor .slide-copy {
   grid-area: 1 / 1;
-  transition:
-    opacity 0.35s ease,
-    transform 0.4s ease;
+  transition: opacity 0.22s ease;
 }
 .noor .slide-copy[aria-hidden="true"] {
   opacity: 0;
-  transform: translateY(-9px);
   pointer-events: none;
   user-select: none;
 }
 .noor .slide-copy[aria-hidden="false"] {
-  transition:
-    opacity 0.48s 0.095s ease,
-    transform 0.65s 0.09s cubic-bezier(0.2, 0.76, 0.2, 1);
+  transition: opacity 0.4s 0.11s ease;
 }
 .noor .intro-copy .headline {
   font-family: var(--font-serif), Georgia, serif;
@@ -918,11 +913,14 @@
   object-fit: contain;
   opacity: 0;
 }
-.noor .lens img {
-  transition: opacity 0.16s ease-out;
-}
+/* Keep a solid image under the incoming screen throughout the dissolve. */
+.noor .lens img.previous,
 .noor .lens img.selected {
   opacity: 1;
+}
+.noor .lens img.selected {
+  z-index: 1;
+  transition: opacity 0.18s ease-out;
 }
 .noor .gallery-caption {
   align-self: center;

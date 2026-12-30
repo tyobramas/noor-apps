@@ -22,7 +22,7 @@ export function useEntranceFallback() {
     });
     document
       .querySelectorAll(
-        ".noor :is(.chapter .device,.models figure,.sky .wrap,.central,.notes article,.story h2,.points article)",
+        ".noor :is(.chapter .device,.models figure,.notes article,.points article)",
       )
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
