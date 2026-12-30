@@ -11,6 +11,7 @@ import { WidgetShowcase } from "@/components/WidgetShowcase";
 import { assetPath } from "@/lib/asset";
 import type { CSSProperties } from "react";
 import "./landing.css";
+import "./landing-motion.css";
 
 export default function HomePage() {
   const art = {

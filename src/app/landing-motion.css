@@ -1,0 +1,162 @@
+/* View timelines follow native scrolling in both directions. No scroll
+   listeners, animation loop, or initial hidden state on unsupported browsers. */
+@keyframes nq-rise {
+  from {
+    opacity: 0.36;
+    transform: translate3d(0, var(--lift, 26px), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes nq-open {
+  from {
+    opacity: 0.64;
+    transform: perspective(1300px)
+      translate3d(var(--drift, 0px), var(--lift, 60px), 0) rotateX(7deg)
+      rotateY(var(--turn, 0deg)) rotateZ(var(--tilt, 0deg)) scale(0.945);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1300px) translate3d(0, 0, 0) rotateX(0deg)
+      rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+}
+@keyframes nq-depart {
+  to {
+    translate: 0 var(--depth);
+    scale: var(--distance, 1);
+  }
+}
+@keyframes nq-pan {
+  from {
+    transform: translate3d(0, -4%, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(0, 4%, 0) scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .noor .intro {
+      view-timeline-name: --intro;
+    }
+    .noor .intro :is(.handset, .intro-copy) {
+      --depth: -48px;
+      animation: nq-depart linear both;
+      animation-timeline: --intro;
+      animation-range: exit 0% exit 90%;
+    }
+    .noor .intro .phone-1 {
+      --depth: -21px;
+      --distance: 1.035;
+    }
+    .noor .intro .intro-copy {
+      --depth: 36px;
+    }
+    .noor
+      :is(
+        .summary p,
+        .story h2,
+        .story .detail,
+        .central,
+        .points article,
+        .notes article,
+        .phase-example,
+        .chapter > .wrap > h2,
+        .gallery-head h2,
+        .sky .wrap,
+        .directory
+      ) {
+      animation: nq-rise cubic-bezier(0.22, 0.65, 0.25, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 27%;
+    }
+    .noor :is(.duo, .guides, .models, .nisa-layout, .wide-device) {
+      view-timeline-name: --product;
+    }
+    .noor :is(.duo, .guides, .nisa-layout) .device,
+    .noor .wide-device,
+    .noor .models figure {
+      animation: nq-open cubic-bezier(0.2, 0.67, 0.24, 1) both;
+      animation-timeline: --product;
+      animation-range: entry var(--start, 0%) cover var(--end, 40%);
+    }
+    .noor .duo .device:first-child {
+      --drift: 14%;
+      --tilt: 5deg;
+      --turn: -14deg;
+    }
+    .noor .duo .device:last-child {
+      --drift: -14%;
+      --tilt: -5deg;
+      --turn: 14deg;
+      --lift: 90px;
+      --end: 46%;
+    }
+    .noor .qibla .device:nth-child(2) {
+      --lift: 24px;
+      --end: 32%;
+    }
+    .noor .wide-device {
+      --turn: 12deg;
+      --tilt: -4deg;
+    }
+    .noor .guides .device:nth-child(2) {
+      --start: 9%;
+      --end: 43%;
+    }
+    .noor .guides .device:nth-child(3) {
+      --start: 18%;
+      --end: 46%;
+    }
+    .noor .guides .device:nth-child(4) {
+      --start: 27%;
+      --end: 49%;
+    }
+    .noor .models figure:first-child {
+      --turn: 5deg;
+      --lift: 38px;
+    }
+    .noor .models figure + figure {
+      --start: 12%;
+      --turn: -4deg;
+      --lift: 74px;
+    }
+    .noor .sky {
+      isolation: isolate;
+      position: relative;
+      overflow: clip;
+      view-timeline-name: --sky;
+    }
+    .noor .sky:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: inherit;
+      animation: nq-pan linear both;
+      animation-timeline: --sky;
+    }
+    @media (max-width: 759px) {
+      .noor .models figure,
+      .noor .guides .device {
+        animation-timeline: view();
+        animation-range: entry 0% cover 34%;
+      }
+      .noor .nisa-layout .device {
+        animation-timeline: view();
+      }
+      .noor .duo .device:last-child {
+        --lift: 54px;
+      }
+      .noor .intro .handset {
+        --depth: -28px;
+      }
+      .noor .intro .phone-1 {
+        --depth: -10px;
+      }
+    }
+  }
+}

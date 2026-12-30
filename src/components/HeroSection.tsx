@@ -12,6 +12,8 @@ import {
   Sun,
   X,
 } from "lucide-react";
+import { useEntranceFallback } from "./useEntranceFallback";
+import { HangingTasbih } from "./HangingTasbih";
 import { assetPath } from "@/lib/asset";
 import { previewUrl, numberLabel } from "@/lib/screens";
 
@@ -85,8 +87,71 @@ const moreLinks = [
   ["nisa", "NISA AI"],
   ["widget", "Widget"],
 ];
+// Subtract the arch from a solid plane. The two inset faces and their cast
+// shadows always follow the same profile, including at mobile aspect ratios.
 const arch =
   "M12 597 L12 254 L42 258 C11 192 42 149 176 125 C155 68 333 75 342 8 C351 75 529 68 508 125 C642 149 673 192 642 258 L672 254 L672 597Z";
+
+const wall = "M-100 -100H800V720H-100Z " + arch;
+
+function MosqueWindow() {
+  return (
+    <>
+      <div className="vista" />
+      <svg viewBox="0 0 684 610" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <clipPath id="gate" clipPathUnits="objectBoundingBox">
+            <path d={arch} transform="scale(.0014619883 .0016393443)" />
+          </clipPath>
+          <clipPath id="opening">
+            <path d={arch} />
+          </clipPath>
+          <filter id="recess" colorInterpolationFilters="sRGB">
+            <feGaussianBlur stdDeviation="16" />
+          </filter>
+          <filter id="edge" colorInterpolationFilters="sRGB">
+            <feGaussianBlur stdDeviation="4.6" />
+          </filter>
+          <linearGradient id="reveal" x1="0" y1="0" x2=".5" y2=".9">
+            <stop stopColor="var(--jamb)" />
+            <stop offset=".38" stopColor="var(--soffit)" />
+            <stop offset=".73" stopColor="var(--jamb)" />
+            <stop offset="1" stopColor="var(--sill)" />
+          </linearGradient>
+        </defs>
+        <g clipPath="url(#opening)" fillRule="evenodd">
+          <path
+            d={wall}
+            fill="#010c0e"
+            opacity=".47"
+            filter="url(#recess)"
+            transform="translate(17 22) scale(.975 .963)"
+          />
+          <path
+            d={wall}
+            fill="#0c0905"
+            opacity=".34"
+            filter="url(#edge)"
+            transform="translate(11 13) scale(.98 .973)"
+          />
+          <path
+            d={wall}
+            fill="url(#reveal)"
+            filter="url(#edge)"
+            transform="translate(8 10) scale(.985 .978)"
+          />
+          <path
+            d={wall}
+            fill="#150c06"
+            opacity=".34"
+            filter="url(#edge)"
+            transform="translate(2 2)"
+          />
+        </g>
+      </svg>
+    </>
+  );
+}
 
 function StoreStatus() {
   return (
@@ -207,82 +272,149 @@ function Navigation() {
   );
 }
 
+const count = slides.length;
+const dwell = 5600;
+
 export function HeroSection() {
-  const [index, setIndex] = useState(0);
+  useEntranceFallback();
+  const [requested, setRequested] = useState(0);
+  const [layers, setLayers] = useState([0, 0]);
+  const [front, setFront] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [hover, setHover] = useState(false);
   const hero = useRef<HTMLElement>(null);
   const touch = useRef<[number, number] | null>(null);
+  const index = layers[front];
   const slide = slides[index];
-  const count = slides.length;
-  function select(i: number) {
-    setPaused(true);
-    setIndex((i + count) % count);
+  const back = 1 - front;
+  function step(delta: number) {
+    setRequested((i) => (i + delta + count) % count);
   }
+
+  // Reuse both screens in each bezel. The previous image stays fully opaque
+  // behind its replacement, even when a swipe arrives mid-transition.
   useEffect(() => {
-    if (paused || hover) return;
+    if (index === requested) return;
+    let cancelled = false;
+    const container = hero.current!;
+    async function swap() {
+      const incoming = Array.from(
+        container.querySelectorAll<HTMLImageElement>(
+          ".handset img:not(.current)",
+        ),
+      );
+      const animations = Array.from(
+        container.querySelectorAll(".handset img.current"),
+      ).flatMap((el) => el.getAnimations());
+      await Promise.allSettled(animations.map((a) => a.finished));
+      if (cancelled) return;
+      if (layers[back] !== requested) {
+        setLayers((values) =>
+          values.map((v, i) => (i === back ? requested : v)),
+        );
+        return;
+      }
+      try {
+        await Promise.all(incoming.map((image) => image.decode()));
+        if (cancelled) return;
+        setFront(back);
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          container.querySelectorAll(".handset").forEach((el, n) => {
+            const arc =
+              n === 1
+                ? "translate3d(0,-1.7%,22px) rotateY(-3deg)"
+                : "translate3d(" + (n === 0 ? "-6%" : "6%") + ",1%,-12px)";
+            el.animate(
+              [
+                { transform: "none" },
+                { transform: arc, offset: 0.4 },
+                { transform: "none" },
+              ],
+              {
+                duration: 720,
+                easing: "cubic-bezier(.4,0,.2,1)",
+                composite: "add",
+              },
+            );
+          });
+        }
+      } catch {
+        // Failed or interrupted downloads must never replace a working screen.
+        if (!cancelled) setRequested(index);
+      }
+    }
+    void swap();
+    return () => {
+      cancelled = true;
+    };
+  }, [back, index, layers, requested]);
+
+  useEffect(() => {
+    if (paused || requested !== index) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let timer: number | undefined;
     let visible = false;
     function sync() {
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       if (visible && !document.hidden && !motion.matches)
-        timer = window.setInterval(
-          () => setIndex((v) => (v + 1) % count),
-          8000,
-        );
+        timer = window.setTimeout(() => step(1), dwell);
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.intersectionRatio >= 0.25;
+        sync();
+      },
+      { threshold: [0, 0.25] },
+    );
     observer.observe(hero.current!);
     document.addEventListener("visibilitychange", sync);
     motion.addEventListener("change", sync);
     return () => {
       observer.disconnect();
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", sync);
       motion.removeEventListener("change", sync);
     };
-  }, [paused, hover, count]);
+  }, [paused, index, requested]);
   function swipe(e: TouchEvent) {
     if (!touch.current) return;
     const [x, y] = touch.current,
       end = e.changedTouches[0],
       dx = x - end.clientX;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(y - end.clientY))
-      select(index + Math.sign(dx));
+      step(Math.sign(dx));
     touch.current = null;
   }
   return (
     <section ref={hero} className="intro" aria-label="Sorotan Noor Qalam">
       <Navigation />
+      <HangingTasbih />
       <div
         className="showcase wrap"
-        onFocus={() => setPaused(true)}
-        onPointerEnter={(e) => {
-          if (e.pointerType === "mouse") setHover(true);
-        }}
-        onPointerLeave={() => setHover(false)}
         onTouchStart={(e) =>
           (touch.current = [e.touches[0].clientX, e.touches[0].clientY])
         }
         onTouchEnd={swipe}
       >
         <div className="intro-copy">
-          <div
-            className="intro-text"
-            key={index}
-            aria-live={paused ? "polite" : "off"}
-          >
-            <div className="eyebrow">{slide.tag}</div>
-            <h1>
-              {slide.title}
-              <br />
-              <em>{slide.accent}</em>
-            </h1>
-            <p>{slide.text}</p>
+          <div className="intro-text" aria-live={paused ? "polite" : "off"}>
+            {slides.map((item, i) => {
+              const Heading = i === index ? "h1" : "div";
+              return (
+                <div
+                  className="slide-copy"
+                  key={item.label}
+                  aria-hidden={index !== i}
+                >
+                  <div className="eyebrow">{item.tag}</div>
+                  <Heading className="headline">
+                    {item.title}
+                    <br />
+                    <em>{item.accent}</em>
+                  </Heading>
+                  <p>{item.text}</p>
+                </div>
+              );
+            })}
           </div>
           <div className="actions">
             <a className="primary" href={"#" + slide.target}>
@@ -292,35 +424,26 @@ export function HeroSection() {
           </div>
         </div>
         <div className="portal">
-          <div className="vista" />
-          <svg
-            viewBox="0 0 684 610"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <clipPath id="gate" clipPathUnits="objectBoundingBox">
-                <path d={arch} transform="scale(.0014619883 .0016393443)" />
-              </clipPath>
-            </defs>
-
-            <path
-              d={arch}
-              transform="translate(-9.576 -6) scale(1.028 1.026)"
-              stroke="currentColor"
-              strokeWidth="1.2"
-              fill="none"
-            />
-          </svg>
-          {slide.images.map((image, n) => (
-            <div key={image + n} className={"device handset phone-" + n}>
-              <img
-                src={previewUrl(image)}
-                alt={n === 1 ? "Noor Qalam — " + slide.label : ""}
-                width="720"
-                height="1600"
-                fetchPriority={n === 1 ? "high" : "auto"}
-              />
+          <MosqueWindow />
+          {slides[0].images.map((_, n) => (
+            <div key={n} className={"device handset phone-" + n}>
+              <div className="display-glass">
+                {layers.map((slideIndex, layer) => (
+                  <img
+                    key={layer}
+                    className={layer === front ? "current" : undefined}
+                    src={previewUrl(slides[slideIndex].images[n])}
+                    alt={
+                      layer === front && n === 1
+                        ? "Noor Qalam — " + slide.label
+                        : ""
+                    }
+                    width="720"
+                    height="1600"
+                    fetchPriority={n === 1 ? "high" : "auto"}
+                  />
+                ))}
+              </div>
             </div>
           ))}
         </div>
@@ -328,8 +451,8 @@ export function HeroSection() {
       <div
         className="chooser wrap"
         onKeyDown={(e) => {
-          if (e.key === "ArrowLeft") select(index - 1);
-          if (e.key === "ArrowRight") select(index + 1);
+          if (e.key === "ArrowLeft") step(-1);
+          if (e.key === "ArrowRight") step(1);
         }}
       >
         <div className="tabs">
@@ -337,7 +460,7 @@ export function HeroSection() {
             <button
               key={s.label}
               aria-pressed={index === i}
-              onClick={() => select(i)}
+              onClick={() => setRequested(i)}
             >
               <i>{numberLabel(i)}</i>
               {s.label}
@@ -358,14 +481,14 @@ export function HeroSection() {
           <button
             className="circle"
             aria-label="Sorotan sebelumnya"
-            onClick={() => select(index - 1)}
+            onClick={() => step(-1)}
           >
             <ArrowLeft />
           </button>
           <button
             className="circle"
             aria-label="Sorotan berikutnya"
-            onClick={() => select(index + 1)}
+            onClick={() => step(1)}
           >
             <ArrowRight />
           </button>
