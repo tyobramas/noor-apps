@@ -1,0 +1,1503 @@
+/* Only the public landing page uses this palette. */
+.noor {
+  --ink: #0c382d;
+  --soft: #40584e;
+  --gold: #845e25;
+  --rule: #153d3338;
+  --bg: #fbf9f3;
+  --tint: #f1ede3;
+  --scene: var(--day);
+  --sky-wash: #fff4ddba;
+  --hero: #faf7ef var(--paper) center / cover;
+  --gate: #102f29;
+  --cta: #073f32;
+  --cta-text: #fffaf1;
+  --day-display: block;
+  --night-display: none;
+  --gutter: clamp(22px, 6vw, 102px);
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--bg);
+  font:
+    500 16px/1.65 var(--font-sans),
+    sans-serif;
+}
+.noor[data-theme="dark"] {
+  --ink: #f6f2e9;
+  --soft: #c6ceca;
+  --gold: #e0bd7d;
+  --rule: #e6d6a940;
+  --bg: #101213;
+  --tint: #191c1c;
+  --scene: var(--night);
+  --sky-wash: #001725ca;
+  --hero: radial-gradient(ellipse at 75% 46%, #212525, #111314 55%, #0f1011);
+  --gate: #061921;
+  --cta: var(--gold);
+  --cta-text: #111915;
+  --day-display: none;
+  --night-display: block;
+  color-scheme: dark;
+}
+.noor .on-day {
+  display: var(--day-display);
+}
+.noor .on-night {
+  display: var(--night-display);
+}
+.noor .wrap {
+  width: min(calc(100% - 2 * var(--gutter)), 1260px);
+  margin-inline: auto;
+}
+.noor main :is(h1, h2, h3) {
+  font-family: var(--font-serif), Georgia, serif;
+  letter-spacing: -0.042em;
+  font-weight: 500;
+  line-height: 1.03;
+}
+.noor main h2 {
+  font-size: clamp(42px, 4.6vw, 68px);
+  text-wrap: balance;
+}
+.noor main h3 {
+  font-size: clamp(23px, 1.83vw, 29px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+.noor em,
+.noor .inline-link {
+  color: var(--gold);
+}
+.noor main p {
+  color: var(--soft);
+  margin-top: 17px;
+  text-wrap: pretty;
+}
+.noor main h3 + p {
+  font-size: 15px;
+  margin-top: 9px;
+}
+.noor .eyebrow,
+.noor .kicker {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--gold);
+  letter-spacing: 0.17em;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.noor .eyebrow:before,
+.noor .central .eyebrow:after {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+.noor .kicker {
+  margin-bottom: 9px;
+}
+.noor button,
+.noor a {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.noor button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.noor :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+.noor .skip {
+  position: fixed;
+  left: 10px;
+  top: 10px;
+  z-index: 100;
+  background: var(--bg);
+  padding: 10px;
+}
+.noor .skip:not(:focus) {
+  transform: translateY(-200%);
+}
+.noor .inline-link {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  border-bottom: 1px solid;
+  margin-top: 26px;
+}
+.noor .circle,
+.noor .autoplay,
+.noor .hamburger {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.noor .circle {
+  border: 1px solid var(--rule);
+}
+.noor button svg {
+  stroke-width: 1.5;
+}
+.noor .circle svg {
+  width: 20px;
+}
+.noor .arrows {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (hover: hover) {
+  .noor .circle:hover:enabled,
+  .noor .autoplay:hover {
+    background: var(--cta);
+    color: var(--cta-text);
+  }
+  .noor main :is(nav a, .inline-link, .store, .grid-switch):hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+}
+
+/* Masthead and six highlighted features */
+.noor .intro {
+  background: var(--hero);
+  overflow: clip;
+}
+.noor
+  :is(
+    .mast,
+    .wordmark,
+    .main-links,
+    .store,
+    .right-links,
+    .actions,
+    .primary,
+    .chooser,
+    .tabs
+  ) {
+  display: flex;
+  align-items: center;
+}
+.noor .mast {
+  height: clamp(76px, 10.8svh, 98px);
+  border-bottom: 1px solid var(--rule);
+  justify-content: space-between;
+  position: relative;
+  z-index: 5;
+}
+.noor .wordmark {
+  gap: 13px;
+  font: 600 21px var(--font-serif);
+  letter-spacing: 0.135em;
+  white-space: nowrap;
+}
+.noor .wordmark img {
+  border-radius: 24%;
+}
+.noor .main-links {
+  gap: clamp(16px, 2vw, 31px);
+  font-size: 14px;
+}
+.noor .main-links a:first-child {
+  color: var(--gold);
+}
+.noor .store {
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.noor .store svg {
+  flex-shrink: 0;
+}
+.noor .right-links {
+  gap: 20px;
+}
+.noor .hamburger,
+.noor .actions .store,
+.noor #mobile-nav,
+.noor .slide-label {
+  display: none;
+}
+.noor .showcase {
+  display: grid;
+  grid-template-columns: 43% 57%;
+  align-items: center;
+  min-height: clamp(508px, 77svh, 745px);
+  padding-block: 22px 32px;
+  touch-action: pan-y pinch-zoom;
+}
+.noor .intro-text {
+  animation: noor-copy 0.48s ease-out;
+}
+.noor .intro-copy {
+  position: relative;
+  z-index: 1;
+}
+.noor .intro-copy .eyebrow {
+  margin-bottom: 25px;
+}
+.noor main h1 {
+  font-size: clamp(52px, 5.68vw, 83px);
+  line-height: 1.02;
+}
+.noor .intro-copy p {
+  max-width: min(435px, 94%);
+  font-size: clamp(16px, 1.32vw, 19px);
+  line-height: 1.7;
+  margin-top: 25px;
+  min-height: 3.4em;
+}
+.noor .actions {
+  gap: 24px;
+  margin-top: 36px;
+}
+.noor .primary {
+  border-radius: 40px;
+  gap: 21px;
+  padding-inline: 25px;
+  height: 54px;
+  background: var(--cta);
+  color: var(--cta-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.noor .primary:hover {
+  background: color-mix(in srgb, var(--cta) 87%, var(--bg));
+}
+.noor .portal {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  max-width: min(80svh, 720px);
+  aspect-ratio: 684/610;
+  justify-self: center;
+  perspective: 1600px;
+}
+.noor .portal svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--gold);
+}
+.noor .vista {
+  position: absolute;
+  inset: 0;
+  clip-path: url(#gate);
+  background:
+    linear-gradient(transparent 62%, var(--gate) 77%),
+    var(--scene) right 13%/111% 74% no-repeat,
+    var(--gate);
+}
+.noor .vista:before {
+  content: "";
+  display: block;
+  height: 3.5%;
+  background: var(--scene) right top/111% 2114%;
+  transform: scaleY(-1);
+}
+.noor .device {
+  padding: 2px;
+  background: linear-gradient(
+    110deg,
+    #514f46,
+    #dfd2ad 17%,
+    #6c6659 38%,
+    #1c1b19 65%,
+    #dbc496 89%,
+    #36312c
+  );
+  border-radius: 14.2% / 6.7%;
+  box-shadow:
+    0 17px 34px #05070730,
+    0 3px 7px #03030342;
+  line-height: 0;
+}
+.noor .device img {
+  width: 100%;
+  height: auto;
+  border: clamp(3px, 0.37vw, 5px) solid #111315;
+  border-radius: 13.8% / 6.4%;
+  background: #111;
+}
+.noor .handset {
+  position: absolute;
+  bottom: 5%;
+  width: 22.6%;
+  animation: noor-device 0.55s ease-out;
+}
+.noor .phone-0 {
+  transform: translateX(-91%) rotateY(14deg) rotate(-4deg);
+}
+.noor .phone-2 {
+  transform: translateX(91%) rotateY(-14deg) rotate(4deg);
+}
+.noor .phone-1 {
+  width: 33%;
+  bottom: 0;
+  z-index: 2;
+}
+.noor :is(.phone-0, .phone-2) img {
+  filter: brightness(0.87);
+}
+@keyframes noor-copy {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes noor-device {
+  from {
+    opacity: 0.4;
+    translate: 0 8px;
+  }
+}
+.noor .chooser {
+  border-top: 1px solid var(--rule);
+  justify-content: space-between;
+  height: clamp(76px, 10.7svh, 96px);
+  gap: 5vw;
+}
+.noor .tabs {
+  flex: 1;
+  justify-content: space-between;
+  height: 100%;
+  font-size: clamp(14px, 1.1vw, 16px);
+  color: var(--soft);
+}
+.noor .tabs button {
+  height: 100%;
+  border-top: 2px solid transparent;
+}
+.noor .tabs i {
+  font: 500 italic 19px var(--font-serif);
+  color: var(--gold);
+  margin-right: 10px;
+}
+.noor .tabs button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 700;
+  border-color: var(--gold);
+}
+.noor .tabs button:hover {
+  color: var(--gold);
+}
+.noor .autoplay {
+  width: 36px;
+}
+
+/* Reading spreads */
+.noor .summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-block: clamp(30px, 4vw, 60px);
+  gap: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.noor .summary p {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0;
+  font-size: 14px;
+}
+.noor .summary b {
+  font: 600 40px/1 var(--font-serif);
+  color: var(--gold);
+  font-variant-numeric: lining-nums;
+}
+.noor .chapter {
+  padding-block: clamp(62px, 6.8vw, 110px);
+}
+.noor :is(.tone, .daily, .quran) {
+  background-color: var(--tint);
+}
+.noor .spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+  align-items: center;
+}
+.noor :is(.home, .daily, #mushaf) .story {
+  order: 2;
+}
+.noor .detail {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.noor .duo,
+.noor .guides {
+  display: flex;
+  gap: 5%;
+  justify-content: center;
+  align-items: center;
+}
+.noor .duo .device {
+  width: 44%;
+}
+.noor .duo .device:nth-child(2) {
+  margin-top: 9%;
+}
+.noor .qibla .duo {
+  gap: 0;
+  align-items: center;
+}
+.noor .qibla .device {
+  width: 31%;
+}
+.noor .qibla .device:nth-child(2) {
+  margin: 0 -2%;
+  width: 40%;
+  z-index: 1;
+}
+.noor .wide-device {
+  border-radius: 6.7%/14.2%;
+}
+.noor .wide-device img {
+  border-radius: 6.4%/13.8%;
+}
+.noor #mushaf {
+  border-bottom: 1px solid var(--rule);
+}
+.noor .points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 30px;
+  margin-top: 54px;
+}
+.noor .points article,
+.noor .notes article {
+  border-top: 1px solid var(--rule);
+  padding-top: 23px;
+}
+.noor .central {
+  max-width: 900px;
+  margin-inline: auto;
+  text-align: center;
+}
+.noor .central .eyebrow {
+  justify-content: center;
+}
+.noor .central p {
+  max-width: 680px;
+  margin-inline: auto;
+}
+.noor .guides {
+  gap: 3%;
+  justify-content: space-between;
+  margin-top: 55px;
+}
+.noor .guides .device {
+  width: 22%;
+}
+.noor .notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px 6%;
+  margin-top: 44px;
+}
+.noor .notes small {
+  display: block;
+  color: var(--gold);
+  margin-top: 15px;
+  font-size: 13px;
+}
+.noor .nisa-layout {
+  display: grid;
+  grid-template-columns: 23% 1fr;
+  gap: 6%;
+  margin-top: 56px;
+  align-items: center;
+}
+.noor .nisa-layout .notes {
+  margin-top: 0;
+}
+.noor .footnote {
+  font-size: 13px;
+  margin-top: 40px;
+  line-height: 1.7;
+}
+.noor .directory {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+  border-top: 1px solid var(--rule);
+  padding-top: 26px;
+  margin-top: 40px;
+  font-size: 14px;
+}
+.noor .release {
+  background: #05140e;
+  --ink: #fffaf1;
+  --soft: #d4dad5;
+  --gold: #e1c17b;
+  color: var(--ink);
+}
+.noor .release a {
+  margin-inline: 14px;
+}
+
+/* Atmosphere and actual Android widget examples */
+.noor .sky {
+  background:
+    linear-gradient(105deg, var(--sky-wash), transparent 85%),
+    var(--scene) center 66% / cover;
+  padding-block: clamp(82px, 9vw, 174px);
+}
+.noor .sky h2 {
+  max-width: 580px;
+}
+.noor .sky p {
+  max-width: 465px;
+  color: inherit;
+}
+.noor :is(.sky, #widget) :is(em, .eyebrow) {
+  color: inherit;
+}
+.noor .phases {
+  padding-block: 32px 55px;
+}
+.noor .phase-list {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 20px;
+}
+.noor .phase-list button {
+  padding: 14px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 2px solid var(--rule);
+}
+.noor .phase-list [aria-pressed="true"] {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.noor [lang="ar"] {
+  font: 400 21px var(--font-arabic);
+}
+.noor .phase-example {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 38%;
+  gap: 9%;
+  margin-top: 30px;
+}
+.noor .sample {
+  padding: 24px 30px;
+  color: white;
+  border-radius: 18px;
+  font-size: 14px;
+}
+.noor .sample div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.noor .sample b {
+  font: 500 40px var(--font-serif);
+  font-variant-numeric: lining-nums;
+}
+.noor .sample span,
+.noor .count span {
+  display: block;
+  height: 2px;
+  background: #fff4;
+  margin-top: 10px;
+}
+.noor .sample i,
+.noor .count i {
+  display: block;
+  height: 100%;
+  background: #e9ca8b;
+}
+.noor #widget {
+  position: relative;
+  isolation: isolate;
+}
+.noor #widget:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 40%;
+  background:
+    linear-gradient(var(--sky-wash), transparent 79%),
+    var(--scene) center 53% / cover;
+}
+.noor #widget .central {
+  width: 90%;
+  margin-bottom: 46px;
+}
+.noor #widget .central p {
+  color: inherit;
+}
+.noor .models {
+  display: grid;
+  grid-template-columns: 478fr 840fr;
+  gap: 6.9%;
+  align-items: start;
+}
+.noor .models,
+.noor #widget .footnote {
+  width: min(75vw, 1020px);
+  margin-inline: auto;
+}
+.noor .model {
+  aspect-ratio: 478/423;
+}
+.noor figure + figure .model {
+  aspect-ratio: 840/423;
+}
+.noor .model img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 14px #05150c26);
+}
+.noor .model .on-night {
+  border-radius: 13.4%/15.1%;
+  outline: 1px solid var(--rule);
+}
+.noor figure + figure .on-night {
+  border-radius: 7.6%/15.1%;
+}
+.noor .size-label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 40px 0 12px;
+}
+.noor .size-label:after {
+  content: "";
+  height: 1px;
+  background: var(--rule);
+  flex: 1;
+}
+.noor .models h3 {
+  font-size: 34px;
+}
+
+/* Pinned gallery. The strip moves in one composited layer, independent of the device. */
+.noor .gallery {
+  position: relative;
+  background: radial-gradient(ellipse at center, #ad895412, transparent 70%);
+  border-bottom: 1px solid var(--rule);
+}
+.noor .gallery:not(.expanded) {
+  height: calc(100svh + var(--steps) * 42svh);
+}
+.noor .gallery-stage {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+.noor .gallery-head,
+.noor .gallery-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.noor .gallery-head {
+  padding-block: clamp(16px, 3.4svh, 48px) 14px;
+}
+.noor .gallery-head h2 {
+  font-size: clamp(42px, min(4.8vw, 7.7svh), 72px);
+}
+.noor :is(.grid-switch, .gallery-controls a, .count, dialog button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+}
+.noor .gallery-art {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  touch-action: pan-y pinch-zoom;
+  container-type: size;
+}
+.noor .strip {
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  will-change: transform;
+}
+.noor .strip button {
+  width: min(43cqh, 23vw, 310px);
+  flex: none;
+  height: 54%;
+  position: relative;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 0 min(1cqh, 9px);
+}
+.noor .strip button:first-child {
+  opacity: 0;
+}
+.noor .strip span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  border-radius: 12px;
+  transform: perspective(960px) rotateY(-6deg);
+  box-shadow:
+    0 2px 1px #887966,
+    0 10px 18px -10px #0005,
+    0 26px 32px -21px #0005;
+  background: #111;
+}
+.noor .strip img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.noor .strip b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  padding: 0 6% 7%;
+  font-size: clamp(11px, 1vw, 15px);
+  color: white;
+  font-weight: 600;
+  background: linear-gradient(transparent 49%, #080b0bbd 81%, #070b0bfa);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #fff3;
+}
+.noor .strip i {
+  font: 600 italic 19px var(--font-serif);
+  color: #f7cd8d;
+}
+.noor .lens {
+  position: relative;
+  height: min(91cqh, 695px, 49vw);
+  aspect-ratio: 0.465;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+  will-change: transform;
+  border-radius: 15%/7%;
+  background: linear-gradient(
+    125deg,
+    #695f53,
+    #f9f0df 24%,
+    #837766 39%,
+    #e6dbca 58%,
+    #83796a 86%,
+    #fffaee
+  );
+  box-shadow:
+    -1px 1px #302c23,
+    -3px 1px #bfb6a4,
+    -5px 1px #6c675d,
+    -6px 1px #332e27,
+    -10px 22px 30px -13px #0006,
+    6px 20px 34px -13px #0004;
+}
+.noor .lens:before,
+.noor .lens:after {
+  position: absolute;
+  content: "";
+  background: linear-gradient(90deg, #322d26, #a99f8e, #686157);
+  left: -7px;
+  top: 22%;
+  width: 4px;
+  height: 12%;
+  border-radius: 3px;
+}
+.noor .lens:after {
+  top: 37%;
+  height: 7%;
+}
+.noor .lens span {
+  display: block;
+  width: 93%;
+  aspect-ratio: 0.45;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12.6%/5.7%;
+  background: #101010;
+  box-shadow:
+    0 0 0 min(1.03cqh, 7px) #070808,
+    0 0 0 min(1.16cqh, 8px) #333;
+}
+.noor .lens img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+}
+.noor .lens img {
+  transition: opacity 0.16s ease-out;
+}
+.noor .lens img.selected {
+  opacity: 1;
+}
+.noor .gallery-caption {
+  align-self: center;
+  width: min(392px, 90%);
+  text-align: center;
+  min-height: 119px;
+  padding: 8px 0 15px;
+}
+.noor .gallery-caption h3 {
+  font-size: 32px;
+}
+.noor .gallery-caption p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 6px;
+  text-wrap: balance;
+}
+.noor .gallery-controls {
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(12px, 2svh, 28px);
+  position: relative;
+}
+.noor .count {
+  gap: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.noor .count span {
+  width: min(14vw, 210px);
+  background: var(--rule);
+  margin: 0;
+}
+.noor .count i {
+  transform-origin: left;
+  background: var(--gold);
+  transition: transform 0.25s;
+}
+.noor .gallery-controls a {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+}
+.noor .screen-index {
+  display: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 42px 3%;
+  padding: 22px 0 66px;
+}
+.noor .screen-index button {
+  width: 100%;
+  display: block;
+  cursor: zoom-in;
+  margin-bottom: 18px;
+}
+.noor .screen-index img {
+  border-radius: 6.2%/2.8%;
+}
+.noor .expanded .gallery-stage {
+  height: auto;
+  position: static;
+}
+.noor .expanded :is(.gallery-art, .gallery-caption, .gallery-controls) {
+  display: none;
+}
+.noor .expanded .screen-index {
+  display: grid;
+}
+.noor dialog {
+  margin: auto;
+  background: transparent;
+  color: var(--ink);
+  max-height: 100dvh;
+  max-width: 100vw;
+  border: none;
+  padding: 0;
+}
+.noor dialog::backdrop {
+  background: #030605e8;
+}
+.noor dialog img {
+  max-height: calc(100dvh - 90px);
+  max-width: 94vw;
+  border-radius: 16px;
+  margin: auto;
+}
+.noor dialog button {
+  margin: 14px auto 0;
+  background: var(--bg);
+  border-radius: 32px;
+  padding: 0 22px;
+}
+body:has(.noor dialog[open]) {
+  overflow: hidden;
+}
+
+@media (max-width: 1140px) {
+  .noor .main-links,
+  .noor .right-links .store {
+    display: none;
+  }
+  .noor .hamburger {
+    display: grid;
+  }
+  .noor #mobile-nav:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: absolute;
+    right: 0;
+    top: 95%;
+    padding: 18px 22px;
+    gap: 0 12px;
+    width: min(370px, 100%);
+    font-size: 14px;
+    background: var(--bg);
+    box-shadow: 0 15px 42px #0002;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+  }
+  .noor #mobile-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .noor .actions .store {
+    display: flex;
+    max-width: 140px;
+  }
+  .noor .showcase {
+    min-height: 500px;
+  }
+  .noor .intro-copy p {
+    font-size: 16px;
+  }
+  .noor .intro-copy .eyebrow {
+    margin-bottom: 15px;
+  }
+  .noor .actions {
+    margin-top: 22px;
+    gap: 17px;
+  }
+  .noor .primary {
+    height: 48px;
+    padding-inline: 18px;
+    gap: 12px;
+  }
+  .noor .chooser {
+    gap: 20px;
+  }
+  .noor .summary p {
+    display: block;
+    text-align: center;
+  }
+  .noor .summary b {
+    display: block;
+    margin-bottom: 8px;
+  }
+  .noor .nisa-layout {
+    grid-template-columns: 1fr 2fr;
+  }
+  .noor .nisa-layout .notes {
+    grid-template-columns: 1fr;
+  }
+  .noor .phase-list {
+    gap: 12px;
+  }
+  .noor .phase-list button {
+    flex-direction: column;
+  }
+  .noor .phase-example {
+    gap: 5%;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 950px) {
+  .noor .chooser .tabs {
+    display: none;
+  }
+  .noor .slide-label {
+    display: flex;
+    gap: 28px;
+    font-size: 13px;
+    align-items: center;
+  }
+  .noor .slide-label b {
+    font-size: 15px;
+  }
+  .noor .spread {
+    gap: 5%;
+  }
+  .noor .showcase {
+    grid-template-columns: 47% 53%;
+  }
+  .noor main h1 {
+    font-size: 5.85vw;
+  }
+  .noor .intro-copy p {
+    max-width: min(340px, 94%);
+  }
+  .noor .store {
+    font-size: 12px;
+  }
+  .noor .actions {
+    gap: 12px;
+  }
+  .noor .primary {
+    font-size: 13px;
+  }
+  .noor .points {
+    grid-template-columns: 1fr 1fr;
+  }
+  .noor .strip button {
+    height: min(48cqh, 29vw);
+  }
+  .noor .screen-index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .noor .models,
+  .noor #widget .footnote {
+    width: 88%;
+  }
+  .noor .models h3 {
+    font-size: 27px;
+  }
+  .noor #widget:before {
+    bottom: 46%;
+  }
+}
+@media (max-width: 759px) {
+  .noor {
+    font-size: 15px;
+    --gutter: clamp(18px, 5.4vw, 40px);
+  }
+  .noor main h2 {
+    font-size: clamp(36px, 10.5vw, 51px);
+  }
+  .noor .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.13em;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .noor .mast {
+    height: 70px;
+  }
+  .noor .wordmark {
+    font-size: 16px;
+    gap: 10px;
+  }
+  .noor .wordmark img {
+    width: 34px;
+  }
+  .noor .right-links {
+    gap: 7px;
+    margin-right: -7px;
+  }
+  .noor .right-links .circle {
+    height: 39px;
+    width: 39px;
+  }
+  .noor .showcase {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    text-align: center;
+    padding: 26px 0 17px;
+  }
+  .noor .intro-copy {
+    width: 100%;
+  }
+  .noor .intro-copy .eyebrow {
+    display: none;
+  }
+  .noor main h1 {
+    font-size: clamp(38px, 11.5vw, 60px);
+  }
+  .noor .intro-copy p {
+    font-size: 14px;
+    line-height: 1.58;
+    margin: 16px auto 0;
+    min-height: 3.16em;
+    max-width: 375px;
+    text-wrap: balance;
+  }
+  .noor .actions {
+    justify-content: center;
+    gap: 17px;
+    margin-top: 20px;
+  }
+  .noor .actions .store {
+    text-align: left;
+    max-width: 129px;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .noor .actions .store svg {
+    width: 18px;
+  }
+  .noor .primary {
+    height: 46px;
+  }
+  .noor .portal {
+    width: min(105%, 410px);
+    aspect-ratio: 365/398;
+    margin-top: 22px;
+    max-width: none;
+  }
+  .noor .handset {
+    width: 26%;
+    bottom: 7%;
+  }
+  .noor .phone-1 {
+    width: 39.5%;
+    bottom: 1%;
+  }
+  .noor .phone-0 {
+    transform: translateX(-90%) rotateY(14deg) rotate(-4deg);
+  }
+  .noor .phone-2 {
+    transform: translateX(90%) rotateY(-14deg) rotate(4deg);
+  }
+  .noor .chooser {
+    height: 74px;
+    gap: 6px;
+  }
+  .noor .slide-label {
+    gap: 13px;
+    font-size: 11px;
+  }
+  .noor .slide-label b {
+    font-size: 13px;
+  }
+  .noor .arrows {
+    gap: 6px;
+  }
+  .noor .summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .noor .summary b {
+    font-size: 32px;
+  }
+  .noor .summary p {
+    font-size: 12px;
+  }
+  .noor .spread,
+  .noor .phase-example,
+  .noor .notes,
+  .noor .nisa-layout {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .noor :is(.home, .daily, #mushaf) .story {
+    order: 0;
+  }
+  .noor .duo,
+  .noor .wide-device {
+    width: min(100%, 460px);
+    margin: 8px auto;
+  }
+  .noor .chapter {
+    padding-block: 52px;
+  }
+  .noor .points {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-top: 34px;
+  }
+  .noor .points article,
+  .noor .notes article {
+    padding-top: 17px;
+  }
+  .noor .guides {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 21px 16px;
+    margin-top: 28px;
+  }
+  .noor .guides .device {
+    width: 100%;
+  }
+  .noor .nisa-layout {
+    margin-top: 30px;
+  }
+  .noor .nisa-layout .device {
+    width: min(64%, 252px);
+    margin: auto;
+  }
+  .noor .sky {
+    padding-block: 42px 140px;
+    background-position: 47% center;
+    background-image:
+      linear-gradient(180deg, var(--sky-wash), transparent 90%), var(--scene);
+  }
+  .noor .sky p {
+    max-width: 320px;
+  }
+  .noor .phase-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px 12px;
+  }
+  .noor .phase-list button {
+    font-size: 14px;
+  }
+  .noor .phase-example > div:first-child {
+    min-height: 154px;
+  }
+  .noor .sample {
+    padding: 20px;
+  }
+  .noor .gallery-head {
+    display: block;
+    padding-block: 24px 0;
+  }
+  .noor .gallery-head h2 {
+    font-size: clamp(32px, 10.25vw, 52px);
+  }
+  .noor .grid-switch {
+    font-size: 13px;
+  }
+  .noor .lens {
+    height: min(90cqh, 126vw, 600px);
+  }
+  .noor .strip button {
+    width: min(42cqh, 58vw);
+    height: min(55cqh, 74vw);
+  }
+  .noor .gallery-caption {
+    min-height: 118px;
+    padding-top: 10px;
+  }
+  .noor .gallery-caption h3 {
+    font-size: 28px;
+  }
+  .noor .gallery-caption p {
+    font-size: 13px;
+  }
+  .noor .gallery-controls {
+    padding-block: 12px;
+  }
+  .noor .gallery-controls a {
+    position: static;
+    transform: none;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .noor .count {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .noor .count span {
+    width: 10vw;
+  }
+  .noor .screen-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 29px 16px;
+  }
+  .noor .screen-index h3 {
+    font-size: 21px;
+  }
+  .noor .screen-index p {
+    font-size: 13px;
+  }
+  .noor #widget:before {
+    height: 399px;
+    background-position: 44% 60%;
+  }
+  .noor #widget .central {
+    margin-bottom: 26px;
+  }
+  .noor #widget em {
+    display: block;
+  }
+  .noor #widget .central p {
+    max-width: 305px;
+    margin: 14px auto 0;
+    font-size: 14px;
+  }
+  .noor .models,
+  .noor #widget .footnote {
+    max-width: 408px;
+  }
+  .noor .models {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .noor .models figure:first-child .model {
+    width: 55%;
+    margin: auto;
+  }
+  .noor .size-label {
+    margin: 25px 0 9px;
+    font-size: 13px;
+  }
+  .noor .models h3 {
+    font-size: 29px;
+  }
+  .noor .footnote {
+    margin-top: 26px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .noor .primary {
+    padding-inline: 13px;
+  }
+  .noor .actions {
+    gap: 10px;
+  }
+  .noor .slide-label {
+    gap: 7px;
+  }
+  .noor .autoplay {
+    width: 27px;
+  }
+  .noor .gallery-controls .count span {
+    width: 6vw;
+  }
+}
+@media (prefers-reduced-motion: reduce),
+  (max-height: 560px),
+  (scripting: none) {
+  .noor .gallery:not(.expanded),
+  .noor .gallery-stage {
+    height: auto;
+    position: static;
+  }
+  .noor
+    .gallery
+    :is(.gallery-art, .gallery-caption, .gallery-controls, .grid-switch) {
+    display: none;
+  }
+  .noor .gallery .screen-index {
+    display: grid;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.noor) {
+    scroll-behavior: auto;
+  }
+  .noor * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .noor .autoplay {
+    display: none;
+  }
+}
+
+@media (min-width: 760px) and (max-width: 950px) {
+  .noor .portal {
+    max-width: none;
+  }
+  .noor .actions .store {
+    max-width: 119px;
+    font-size: 11px;
+  }
+  .noor .intro-copy p {
+    min-height: 5.1em;
+  }
+}
+@media (max-width: 759px) {
+  .noor .gallery-caption {
+    width: min(370px, 92%);
+  }
+}
+@media (max-width: 370px) {
+  .noor .intro-copy p {
+    min-height: 4.74em;
+  }
+}
+@media (min-width: 760px) and (max-height: 730px) {
+  .noor .gallery-caption {
+    min-height: 96px;
+    padding-block: 4px 9px;
+  }
+  .noor .gallery-caption h3 {
+    font-size: 26px;
+  }
+  .noor .gallery-head {
+    padding-block: 14px 8px;
+  }
+}
+
+/* Keep the caption close to its device on tall tablets. */
+@media (min-width: 760px) and (max-aspect-ratio: 17/20) {
+  .noor .lens {
+    height: min(90cqh, 82vw, 745px);
+  }
+  .noor .strip button {
+    width: min(42cqh, 40vw);
+    height: min(53cqh, 52vw);
+  }
+  .noor .gallery-caption {
+    min-height: 150px;
+  }
+  .noor .gallery-head {
+    padding-top: 6svh;
+  }
+}
+@media (max-width: 759px) and (max-height: 740px) {
+  .noor .mast {
+    height: 60px;
+  }
+  .noor .showcase {
+    padding: 16px 0 10px;
+  }
+  .noor .intro-copy p {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .noor .actions {
+    margin-top: 14px;
+  }
+  .noor .portal {
+    width: min(103%, 47svh);
+    margin-top: 14px;
+    aspect-ratio: 1;
+  }
+  .noor .chooser {
+    height: 64px;
+  }
+  .noor .gallery-head {
+    padding-top: 14px;
+  }
+  .noor .gallery-caption {
+    padding-bottom: 9px;
+    min-height: 106px;
+  }
+}
+@media (max-width: 759px) and (max-height: 480px) {
+  .noor .portal {
+    width: 300px;
+  }
+}

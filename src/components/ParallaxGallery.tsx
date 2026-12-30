@@ -1,143 +1,370 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { assetPath } from "@/lib/asset";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, Grid2X2, X } from "lucide-react";
+import { numberLabel, screenUrl } from "@/lib/screens";
 
-const ROW_TOP = [
+const screens = [
   {
-    src: "/assets/ss_home_dark.jpg",
-    title: "Beranda Mode Gelap Kiswah",
-    subtitle: "Tampilan malam teduh & 5 fase waktu",
+    key: "home_dark",
+    title: "Mode Kiswah",
+    pos: 4,
+    text: "Lihat jadwal salat dan hitung mundur dalam enam suasana waktu.",
   },
   {
-    src: "/assets/ss_qibla_ar.jpg",
-    title: "Kiblat AR & Sajadah 3D",
-    subtitle: "Sajadah mengikuti kiblat & aura saat sejajar",
+    key: "qibla_ar",
+    title: "Kiblat AR",
+    pos: 49,
+    text: "Sajadah 3D mengikuti arah kiblat dan berpendar saat sejajar.",
   },
   {
-    src: "/assets/ss_asbabun_nuzul.jpg",
-    title: "Asbabun Nuzul Resmi LPMQ",
-    subtitle: "Sebab turunnya ayat lengkap dengan takhrij",
+    key: "qibla_route",
+    title: "Rute ke Ka’bah",
+    pos: 16,
+    text: "Lihat garis arah ke Makkah, jarak, dan kompas mini yang tetap aktif.",
   },
   {
-    src: "/assets/ss_doa_categories.jpg",
-    title: "316 Doa dalam 10 Kategori",
-    subtitle: "Pencarian cepat & Mode Wirid",
+    key: "hadits",
+    title: "Ensiklopedia Hadits",
+    pos: 46,
+    text: "Baca 38.102 hadis dari sembilan kitab, termasuk Shahih Al-Bukhari dan Shahih Muslim.",
+  },
+  {
+    key: "qibla",
+    title: "Kiblat satelit",
+    pos: 70,
+    text: "Cocokkan kompas emas dengan nama jalan dan bangunan di peta satelit.",
+  },
+  {
+    key: "tasbih_mint",
+    title: "Tasbih Digital",
+    pos: 52,
+    text: "Ketuk atau geser butir Mutiara Mint. Atur target dan pantau zikir hari ini.",
+  },
+  {
+    key: "asbabun_nuzul",
+    title: "Asbabun Nuzul",
+    pos: 6,
+    text: "Baca sebab turunnya ayat beserta rujukan takhrij dari LPMQ.",
+  },
+  {
+    key: "home",
+    title: "Mode terang",
+    pos: 6,
+    text: "Buka jadwal salat, Ramadhan Hub, dan menu utama dari beranda.",
+  },
+  {
+    key: "doa_categories",
+    title: "Doa dan wirid",
+    pos: 18,
+    text: "Cari 316 doa dalam 10 kategori atau beralih ke mode wirid.",
+  },
+  {
+    key: "nisa_ai",
+    title: "NISA AI",
+    pos: 26,
+    text: "Tanya jawab edukatif dengan rujukan Al-Qur’an dan hadis.",
+  },
+  {
+    key: "menu",
+    title: "Menu Lainnya",
+    pos: 55,
+    text: "Cari masjid, imsakiyah, zakat dan waris. Ambulans dan Pengobatan segera hadir.",
   },
 ];
 
-const ROW_BOTTOM = [
-  {
-    src: "/assets/ss_nisa_ai.jpg",
-    title: "Asisten Islami NISA AI",
-    subtitle: "Tanya-jawab edukatif dengan rujukan Al-Qur'an & Hadits",
-  },
-  {
-    src: "/assets/ss_qibla.jpg",
-    title: "Kiblat Peta Satelit",
-    subtitle: "Tampilan satelit asli, nama jalan & kompas emas",
-  },
-  {
-    src: "/assets/ss_qibla_route.jpg",
-    title: "Rute Menuju Ka'bah",
-    subtitle: "Garis arah langsung ke Makkah & kompas mini aktif",
-  },
-  {
-    src: "/assets/ss_home.jpg",
-    title: "Beranda Mode Terang",
-    subtitle: "Jadwal sholat, Ramadhan Hub & menu utama",
-  },
-];
+const last = screens.length - 1;
+const clamp = (t: number) => Math.max(0, Math.min(1, t));
 
 export function ParallaxGallery() {
-  const galleryRef = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const handset = useRef<HTMLButtonElement>(null);
+  const caption = useRef<HTMLDivElement>(null);
+  const modal = useRef<HTMLDialogElement>(null);
+  const [active, setActive] = useState(0);
+  const [zoom, setZoom] = useState(0);
+  const [grid, setGrid] = useState(false);
+  const current = screens[active];
+  const start = useRef<[number, number] | null>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: galleryRef,
-    offset: ["start end", "end start"],
-  });
+  useEffect(() => {
+    if (grid) return;
+    const box = root.current!,
+      scene = stage.current!,
+      rail = track.current!,
+      phone = handset.current!,
+      label = caption.current!;
+    const tiles = Array.from(rail.querySelectorAll("button"));
+    let progress = 0,
+      lastTime = 0;
+    let travel = 0,
+      step = 0,
+      range = 0,
+      limit = 0,
+      frame = 0,
+      selected = -1,
+      visible = false;
+    // Measure on resize only. Scroll moves the strip and phone together, without
+    // intercepting wheel/touch input or committing a React render every frame.
+    function paint(now: number) {
+      frame = 0;
+      if (!travel || !visible) return;
+      const target = clamp(-box.getBoundingClientRect().top / travel);
+      // Dampen coarse wheel steps but keep touch input direct. Never leave a
+      // partially blended screen visible when scrolling stops between features.
+      const delta = target - progress;
+      const ease =
+        range && Math.abs(delta) < 0.15 && target > 0 && target < 1
+          ? 1 - Math.exp(-Math.min(32, now - lastTime) / 52)
+          : 1;
+      lastTime = now;
+      progress = Math.abs(delta) < 0.00015 ? target : progress + delta * ease;
+      if (progress !== target) update();
+      const slide = progress * last;
+      const index = Math.round(slide);
+      const x = (progress * 2 - 1) * range;
+      const turn = range ? 1 - 2 * progress : 0;
+      rail.style.transform = `translate3d(${x - step * slide}px,0,0)`;
+      phone.style.transform = `translate3d(${x}px,0,0) perspective(1300px) rotateY(${turn * 14}deg) rotateX(2deg) rotateZ(${-turn * 3}deg) scale(${1 + 0.045 * Math.sin(Math.PI * progress)})`;
+      label.style.transform = `translate3d(${Math.max(-limit, Math.min(limit, x))}px,0,0)`;
+      if (index !== selected) {
+        selected = index;
+        setActive(index);
+      }
+      tiles.forEach((tile, i) => {
+        const distance = Math.abs(i - slide);
+        const tileOpacity = String(clamp((distance - 0.18) / 0.38));
+        if (tile.style.opacity !== tileOpacity)
+          tile.style.opacity = tileOpacity;
+      });
+    }
+    function update() {
+      if (visible && !frame) frame = requestAnimationFrame(paint);
+    }
+    function measure() {
+      step = tiles[0].getBoundingClientRect().width;
+      travel = step ? box.offsetHeight - scene.offsetHeight : 0;
+      const width = scene.clientWidth;
+      range =
+        width < 760 || width < scene.offsetHeight * 0.85
+          ? 0
+          : Math.min(width * 0.32, (width - phone.offsetWidth) / 2 - 44);
+      limit = Math.max(0, (width - label.offsetWidth) / 2 - 18);
+      window.removeEventListener("scroll", update);
+      if (visible && step) {
+        window.addEventListener("scroll", update, { passive: true });
+        update();
+      }
+    }
+    const resize = new ResizeObserver(measure);
+    [box, scene, tiles[0], label].forEach((el) => resize.observe(el));
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        measure();
+      },
+      { rootMargin: "300px" },
+    );
+    observer.observe(box);
+    return () => {
+      observer.disconnect();
+      resize.disconnect();
+      window.removeEventListener("scroll", update);
+      cancelAnimationFrame(frame);
+    };
+  }, [grid]);
 
-  // Opposing horizontal tracks driven smoothly by vertical scroll
-  const xTop = useTransform(scrollYProgress, [0, 1], [-90, 90]);
-  const xBottom = useTransform(scrollYProgress, [0, 1], [90, -90]);
+  function jump(index: number) {
+    const box = root.current!,
+      scene = stage.current!;
+    const offset =
+      (box.offsetHeight - scene.offsetHeight) * clamp(index / last);
+    window.scrollTo({
+      top: scrollY + box.getBoundingClientRect().top + offset,
+      behavior: "smooth",
+    });
+  }
+  function toggleGrid() {
+    setGrid(!grid);
+    requestAnimationFrame(() =>
+      root.current?.scrollIntoView({ behavior: "instant" }),
+    );
+  }
+  function enlarge(i: number) {
+    setZoom(i);
+    modal.current?.showModal();
+  }
 
   return (
     <section
       id="galeri"
-      ref={galleryRef}
-      className="relative overflow-x-clip py-14 sm:py-18"
+      ref={root}
+      className={"gallery" + (grid ? " expanded" : "")}
+      style={{ "--steps": last } as CSSProperties}
+      aria-label="Galeri tangkapan layar aplikasi"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 mb-9 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8E6F2B]">
-            Tangkapan Layar Asli Aplikasi
-          </span>
-          <h2 className="mt-1.5 font-serif text-3xl sm:text-5xl font-medium tracking-[-0.02em] text-[#081C15]">
-            Antarmuka Nyata, <span className="italic">Tanpa Rekayasa</span>
+      <div
+        className="gallery-stage"
+        ref={stage}
+        onKeyDown={(e) => {
+          if (grid || !track.current?.offsetWidth) return;
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            e.preventDefault();
+            jump(active + (e.key === "ArrowLeft" ? -1 : 1));
+          }
+        }}
+      >
+        <div className="gallery-head wrap">
+          <h2>
+            Di dalam <em>Noor Qalam.</em>
           </h2>
+          <button
+            className="grid-switch"
+            onClick={toggleGrid}
+            aria-expanded={grid}
+          >
+            <Grid2X2 size={16} />
+            {grid ? "Kembali ke galeri" : "Semua fitur"}
+          </button>
         </div>
-        <p className="max-w-sm text-sm text-[#515C56]">
-          Setiap layar di bawah ini adalah tampilan aktual aplikasi Noor Qalam
-          yang dirancang konsisten antara estetika mushaf dan kenyamanan digital.
-        </p>
-      </div>
-
-      <div className="space-y-6">
-        {/* Track 1 */}
-        <motion.div
-          style={{ x: xTop }}
-          className="flex gap-5 px-4 sm:px-8 w-max mx-auto will-change-transform"
+        <div
+          className="gallery-art"
+          onTouchStart={(e) => {
+            start.current = [e.touches[0].clientX, e.touches[0].clientY];
+          }}
+          onTouchEnd={(e) => {
+            if (!start.current) return;
+            const end = e.changedTouches[0],
+              dx = start.current[0] - end.clientX;
+            if (
+              Math.abs(dx) > 45 &&
+              Math.abs(dx) > Math.abs(start.current[1] - end.clientY)
+            )
+              jump(active + Math.sign(dx));
+            start.current = null;
+          }}
         >
-          {ROW_TOP.map((card) => (
-            <div
-              key={card.title}
-              className="group w-[220px] sm:w-[252px] shrink-0 rounded-3xl border border-[#C59B40]/35 bg-[#FBF9F4]/95 p-3.5 [box-shadow:inset_0_1px_0_rgba(255,255,255,0.9),0_24px_50px_-16px_rgba(8,28,21,0.32)] transition-all duration-300 hover:-translate-y-2.5 hover:shadow-[0_32px_65px_-16px_rgba(8,28,21,0.42)]"
-            >
-              <div className="overflow-hidden rounded-2xl border border-black/10 bg-[#081C15] aspect-[9/19]">
+          <div className="strip" ref={track} aria-hidden="true">
+            {screens.map((s, i) => (
+              <button tabIndex={-1} key={s.key} onClick={() => jump(i)}>
+                <span>
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                    src={screenUrl(s.key)}
+                    style={{ objectPosition: "center " + s.pos + "%" }}
+                  />
+                  <b>
+                    <i>{numberLabel(i)}</i>
+                    {s.title}
+                  </b>
+                </span>
+              </button>
+            ))}
+          </div>
+          <button
+            className="lens"
+            ref={handset}
+            onClick={() => enlarge(active)}
+            aria-label={"Perbesar " + current.title}
+          >
+            <span>
+              {screens.map((s, i) => (
                 <img
-                  src={assetPath(card.src)}
-                  alt={card.title}
-                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                  className={active === i ? "selected" : undefined}
+                  key={s.key}
+                  loading="lazy"
+                  decoding="async"
+                  src={screenUrl(s.key)}
+                  alt=""
                 />
-              </div>
-              <div className="mt-3 px-1">
-                <div className="font-serif text-lg font-semibold text-[#081C15]">
-                  {card.title}
-                </div>
-                <div className="text-xs text-[#515C56]">{card.subtitle}</div>
-              </div>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* Track 2 (Opposite Direction) */}
-        <motion.div
-          style={{ x: xBottom }}
-          className="flex gap-5 px-4 sm:px-8 w-max mx-auto will-change-transform"
+              ))}
+            </span>
+          </button>
+        </div>
+        <div
+          className="gallery-caption"
+          ref={caption}
+          aria-live="polite"
+          aria-atomic="true"
         >
-          {ROW_BOTTOM.map((card) => (
-            <div
-              key={card.title}
-              className="group w-[220px] sm:w-[252px] shrink-0 rounded-3xl border border-[#C59B40]/35 bg-[#FBF9F4]/95 p-3.5 [box-shadow:inset_0_1px_0_rgba(255,255,255,0.9),0_24px_50px_-16px_rgba(8,28,21,0.32)] transition-all duration-300 hover:-translate-y-2.5 hover:shadow-[0_32px_65px_-16px_rgba(8,28,21,0.42)]"
+          <h3>{current.title}</h3>
+          <p>{current.text}</p>
+        </div>
+        <div className="gallery-controls wrap">
+          <div className="count">
+            {numberLabel(active)}
+            <span>
+              <i
+                style={{
+                  transform: "scaleX(" + (active + 1) / screens.length + ")",
+                }}
+              />
+            </span>
+            {screens.length}
+          </div>
+          <a href="#widget">
+            Lewati galeri <ArrowDown size={16} />
+          </a>
+          <div className="arrows">
+            <button
+              className="circle"
+              aria-label="Layar sebelumnya"
+              disabled={active === 0}
+              onClick={() => jump(active - 1)}
             >
-              <div className="overflow-hidden rounded-2xl border border-black/10 bg-[#081C15] aspect-[9/19]">
-                <img
-                  src={assetPath(card.src)}
-                  alt={card.title}
-                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="mt-3 px-1">
-                <div className="font-serif text-lg font-semibold text-[#081C15]">
-                  {card.title}
-                </div>
-                <div className="text-xs text-[#515C56]">{card.subtitle}</div>
-              </div>
-            </div>
-          ))}
-        </motion.div>
+              <ArrowLeft />
+            </button>
+            <button
+              className="circle"
+              aria-label="Layar berikutnya"
+              disabled={active === last}
+              onClick={() => jump(active + 1)}
+            >
+              <ArrowRight />
+            </button>
+          </div>
+        </div>
       </div>
+      <div className="screen-index wrap">
+        {screens.map((s, i) => (
+          <article key={s.key}>
+            <button
+              onClick={() => enlarge(i)}
+              aria-label={"Perbesar " + s.title}
+            >
+              <img
+                loading="lazy"
+                src={screenUrl(s.key)}
+                width="720"
+                height="1600"
+                alt={s.title}
+              />
+            </button>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </article>
+        ))}
+      </div>
+      <dialog
+        ref={modal}
+        aria-label={screens[zoom].title}
+        onClick={(e) => {
+          if (e.target === modal.current) modal.current?.close();
+        }}
+      >
+        <img
+          loading="lazy"
+          src={screenUrl(screens[zoom].key)}
+          alt={screens[zoom].title}
+        />
+        <button onClick={() => modal.current?.close()}>
+          Tutup <X size={17} />
+        </button>
+      </dialog>
     </section>
   );
 }
