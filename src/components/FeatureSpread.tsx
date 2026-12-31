@@ -1,4 +1,5 @@
 import { previewUrl } from "@/lib/screens";
+import { hadithTotal } from "@/lib/hadith";
 
 const chapters = {
   home: {
@@ -84,7 +85,7 @@ const chapters = {
       ],
       [
         "Ensiklopedia Hadits",
-        "Telusuri 38.102 hadis dari sembilan kitab Kutubut Tis’ah tanpa internet.",
+        `Telusuri ${hadithTotal} entri dari sembilan kitab Kutubut Tis’ah tanpa internet.`,
       ],
       [
         "Tasbih Digital",

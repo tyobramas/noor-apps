@@ -66,11 +66,27 @@ export default function TermsPage() {
                 dalam 10 kategori beserta panduan sholat berilustrasi untuk
                 memudahkan pembelajaran ibadah sehari-hari.
               </li>
-              <li>
-                <strong>9 Kitab Hadits Mu&apos;tabar (Kutubut Tis&apos;ah):</strong>{" "}
+              <li id="sumber-hadits" className="scroll-mt-28">
+                <strong>Koleksi hadis dari sembilan kitab (Kutubut Tis’ah)</strong>{" "}
+                mencakup riwayat dari{" "}
                 Shahih Al-Bukhari, Shahih Muslim, Sunan Abu Dawud, Jami&apos;
                 At-Tirmidzi, Sunan An-Nasa&apos;i, Sunan Ibnu Majah, Musnad
                 Ahmad, Muwaththa&apos; Malik, dan Sunan Ad-Darimi.
+                <p className="mt-2">
+                  Teks Arab dan terjemahan Indonesia dalam koleksi offline sesuai
+                  dengan data{" "}
+                  <a className="underline" href="https://github.com/renomureza/hadis-api-id/tree/774bfdad5702e68ddce82f544f0504b11079906f/src/data">hadis-api-id</a>.
+                  Jumlah entri menunjukkan isi paket aplikasi. Satu riwayat
+                  bisa muncul lebih dari sekali dan cakupan tiap kitab berbeda.
+                </p>
+                <p className="mt-2">
+                  Tidak semua riwayat berderajat sahih. Koleksi ini belum
+                  menyertakan penilaian derajat secara sistematis. Terjemahan
+                  perlu dicocokkan dengan teks Arab. Sebagian nomor pada kartu
+                  Hadis Harian membuka riwayat lain di koleksi offline. Cocokkan
+                  teks dan perawi dengan edisi rujukan sebelum membagikan kutipan.
+                  Untuk penjelasan makna dan penerapan hukum, tanyakan kepada ahli hadis.
+                </p>
               </li>
               <li>
                 <strong>Jadwal Sholat, Imsakiyah &amp; Kalender Hijriyah:</strong>{" "}

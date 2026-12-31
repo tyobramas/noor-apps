@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AtmosphereShowcase } from "@/components/AtmosphereShowcase";
 import { LandingFooter } from "@/components/LandingFooter";
 import { HeroSection } from "@/components/HeroSection";
+import { HadithLibrary } from "@/components/HadithLibrary";
 import { IbadahGuideShowcase } from "@/components/IbadahGuideShowcase";
 import { LandscapeMushafCinema } from "@/components/LandscapeMushafCinema";
 import { NisaAiShowcase } from "@/components/NisaAiShowcase";
@@ -13,6 +14,7 @@ import { assetPath } from "@/lib/asset";
 import type { CSSProperties } from "react";
 import "./landing.css";
 import "./landing-motion.css";
+import "./hadith.css";
 
 // Share the production landing URL even when the static export is mirrored.
 const site = new URL(
@@ -78,6 +80,7 @@ export default function HomePage() {
         <AtmosphereShowcase />
         <FeatureSpread chapter="quran" />
         <LandscapeMushafCinema />
+        <HadithLibrary />
         <FeatureSpread chapter="qibla" />
         <FeatureSpread chapter="daily" />
         <IbadahGuideShowcase />

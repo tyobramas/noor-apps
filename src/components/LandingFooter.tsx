@@ -6,6 +6,7 @@ import { links } from "@/lib/navigation";
 const moreLinks = [
   ["atmosfer", "Atmosfer"],
   ["mushaf", "Mushaf"],
+  ["hadits", "Hadits"],
   ["kiblat", "Kiblat AR"],
   ["nisa", "NISA AI"],
   ["widget", "Widget"],

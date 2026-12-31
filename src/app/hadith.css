@@ -1,0 +1,323 @@
+/* Cloth binding, pressed border and page edges around the app's cover art. */
+.noor .kitab {
+  position: absolute;
+  border-radius: 2% 1% 1% 2%;
+  background: #0a2822;
+  box-shadow: 2px 6px 9px #05141142, 2px 17px 21px -10px #050a0980;
+}
+.noor .binding {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  color: #fff2ca;
+  background: #102923;
+  border: 1px solid #0e251f;
+}
+.noor .binding img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.noor .binding::before,
+.noor .binding::after {
+  content: "";
+  position: absolute;
+}
+.noor .binding::before {
+  inset: 0;
+  background:
+    linear-gradient(90deg, #001713ab, #f4e2ab30 2%, #00171099 4%, #fff0b731 5%, transparent 7%, transparent 98%, #0005),
+    repeating-linear-gradient(65deg, #f9e7a40a 0 1px, transparent 1px 3px),
+    linear-gradient(#05262499, transparent 49%, #25120514 83%, #0319168c);
+  box-shadow: inset 0 1px 2px #fcf4db70;
+}
+.noor .binding::after {
+  inset: 3% 4% 3% 8%;
+  border: 1px solid #f4c675cc;
+  border-radius: 2%;
+  box-shadow: 0 1px 1px #21140e66;
+}
+.noor .binding span {
+  position: absolute;
+  inset: 14% 5% auto 9%;
+  font: 600 4.7cqw/1.1 var(--font-serif), serif;
+  letter-spacing: -.03em;
+  text-shadow: 0 2px 3px #001f19;
+  text-align: center;
+}
+.noor .hero-books {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3%) scale(.94);
+  transition: transform .62s ease, opacity .36s ease;
+}
+.noor .hero-books .kitab {
+  width: 34%;
+  height: 57%;
+  bottom: 9%;
+  left: 8%;
+  transform: perspective(850px) rotateY(-13deg) rotateZ(-6deg);
+}
+.noor .hero-books .kitab + .kitab {
+  left: auto;
+  right: 8%;
+  transform: perspective(850px) rotateY(13deg) rotateZ(6deg);
+}
+.noor .portal :is(.phone-0, .phone-2) {
+  transition: opacity .38s ease;
+}
+.noor .portal[data-scene="hadits"] :is(.phone-0, .phone-2) {
+  opacity: 0;
+}
+.noor .portal[data-scene="hadits"] .hero-books {
+  opacity: 1;
+  transform: none;
+}
+.noor .copy-hadits .headline {
+  font-size: min(5.18vw, 75px);
+}
+.noor .library {
+  padding-block: clamp(36px, 4vw, 66px);
+}
+.noor .library-layout {
+  display: grid;
+  grid-template-columns: 40% 56%;
+  gap: 0 4%;
+  grid-template-rows: 1fr auto auto 1fr;
+  align-items: center;
+}
+.noor .library-copy {
+  grid-area: 2 / 1;
+}
+.noor .library-copy p {
+  font-size: clamp(16px, 1.35vw, 19px);
+  max-width: 430px;
+}
+.noor .library-choice {
+  grid-area: 3 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  padding-top: clamp(16px, 2vw, 30px);
+  margin-top: clamp(20px, 2.8vw, 44px);
+  gap: 8px;
+}
+.noor .library-choice h3 {
+  font-size: clamp(24px, 2.5vw, 36px);
+}
+.noor .library-choice p {
+  margin-top: 4px;
+}
+.noor .library-art {
+  container-type: inline-size;
+  position: relative;
+  grid-area: 1 / 2 / 5 / 3;
+  aspect-ratio: 1.21;
+  width: min(100%, max(550px, 69svh));
+  justify-self: center;
+  touch-action: pan-y pinch-zoom;
+  isolation: isolate;
+  user-select: none;
+}
+.noor .library-art::before {
+  content: "";
+  position: absolute;
+  inset: 81% -3% -4%;
+  background: radial-gradient(closest-side, #0b0b09a1, transparent);
+  transform: rotate(2deg);
+}
+.noor .library-art .device {
+  width: 35%;
+  position: absolute;
+  bottom: 3%;
+  right: 0;
+}
+.noor .volumes {
+  position: absolute;
+  inset: 0;
+}
+.noor .volumes .kitab {
+  width: 44%;
+  height: 92%;
+  bottom: 7%;
+  left: 13%;
+  transform: perspective(145cqw) rotateY(-19deg);
+  transform-origin: left center;
+}
+.noor .volumes .kitab:first-child {
+  width: 39%;
+  height: 72%;
+  left: 0;
+  bottom: 14%;
+  filter: brightness(.86);
+}
+.noor .volumes .kitab::before {
+  content: "";
+  position: absolute;
+  inset: 1.5% -11% 1.5% 99%;
+  background: linear-gradient(90deg, #886541b5, transparent 35%, #e6b56966 80%, #4935239e),
+    repeating-linear-gradient(90deg, #dbc191 0 1px, #f5dbad 1px 3px);
+  border-right: .7cqw solid #102e29;
+  transform: perspective(32cqw) rotateY(20deg);
+  transform-origin: left;
+  box-shadow: 3px 5px 8px #0004;
+}
+.noor .book-shelf {
+  position: relative;
+  border-top: 1px solid var(--rule);
+  margin-top: clamp(24px, 2.3vw, 36px);
+  padding-top: clamp(20px, 1.8vw, 30px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(10px, 2vw, 34px);
+}
+.noor .book-shelf button {
+  font: 600 clamp(15px, 1.43vw, 21px)/1.22 var(--font-serif), serif;
+  padding-bottom: 12px;
+  border-bottom: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  align-items: center;
+}
+.noor .book-shelf img {
+  width: 100%;
+  height: auto;
+  box-shadow: 0 3px 6px #0002;
+  transition: transform .32s ease;
+}
+.noor .book-shelf [aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+@media (hover: hover) {
+  .noor .book-shelf button:hover img {
+    transform: translateY(-4px);
+  }
+}
+.noor .shelf-progress {
+  display: none;
+}
+.noor .library-note {
+  font-size: 14px;
+  margin-top: 20px;
+}
+.noor .library-note a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes bring-forward {
+    from { opacity: .6; translate: 6% 0; rotate: y 12deg; }
+  }
+  .noor .volumes .kitab:last-child {
+    animation: bring-forward .42s ease-out;
+  }
+  @supports (animation-timeline: view()) {
+    .noor .library-art {
+      view-timeline-name: --library;
+    }
+    .noor .library-art :is(.volumes, .device) {
+      animation: nq-open cubic-bezier(.2,.67,.24,1) both;
+      animation-timeline: --library;
+      animation-range: entry 0% cover 39%;
+      --turn: -10deg;
+      --drift: 7%;
+    }
+    .noor .library-art .device {
+      --turn: 14deg;
+      --drift: -17%;
+      --lift: 35px;
+    }
+  }
+}
+@media (min-width: 760px) and (max-width: 950px) {
+  .noor .library-layout {
+    grid-template-columns: 45% 52%;
+    column-gap: 3%;
+  }
+  .noor .library-choice h3 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 950px) {
+  .noor .book-shelf {
+    grid-auto-columns: calc((100% - 6vw) / 4);
+    gap: 2vw;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+  }
+  .noor .book-shelf button {
+    scroll-snap-align: start;
+    outline-offset: -2px;
+  }
+  .noor .book-shelf button:focus-visible {
+    outline: 2px solid var(--gold);
+  }
+  .noor .shelf-progress {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .noor .shelf-progress div {
+    flex: 1;
+    height: 2px;
+    background: var(--rule);
+  }
+  .noor .shelf-progress span {
+    display: block;
+    height: 100%;
+    background: var(--gold);
+    transition: width .3s ease-out;
+  }
+}
+@media (max-width: 759px) {
+  .noor .copy-hadits .headline {
+    font-size: min(11.5vw, 60px);
+  }
+  .noor .hero-books .kitab {
+    height: 55%;
+    width: 38%;
+    left: 5%;
+    bottom: 10%;
+  }
+  .noor .hero-books .kitab + .kitab {
+    right: 5%;
+  }
+  .noor .library-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .noor .library-copy p {
+    font-size: 15px;
+  }
+  .noor .library-art {
+    max-width: min(440px, 46svh);
+    margin: 22px auto 0;
+  }
+  .noor .library-choice .arrows {
+    gap: 4px;
+  }
+  .noor .book-shelf {
+    margin-top: 0;
+    border: none;
+  }
+  .noor .book-shelf button {
+    font-size: clamp(13px, 3.85vw, 17px);
+  }
+  .noor .library-note {
+    font-size: 13px;
+    margin-top: 20px;
+  }
+}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, Grid2X2, X } from "lucide-react";
 import { numberLabel, previewUrl, screenUrl } from "@/lib/screens";
+import { hadithTotal } from "@/lib/hadith";
 
 const screens = [
   {
@@ -27,7 +28,7 @@ const screens = [
     key: "hadits",
     title: "Ensiklopedia Hadits",
     pos: 46,
-    text: "Baca 38.102 hadis dari sembilan kitab, termasuk Shahih Al-Bukhari dan Shahih Muslim.",
+    text: `Baca ${hadithTotal} entri dari sembilan kitab, termasuk Shahih Al-Bukhari dan Shahih Muslim.`,
   },
   {
     key: "qibla",

@@ -131,6 +131,7 @@
   padding: 10px;
 }
 .noor .skip:not(:focus) {
+  clip-path: inset(50%);
   transform: translateY(-200%);
 }
 .noor .inline-link {
@@ -176,7 +177,7 @@
   }
 }
 
-/* Masthead and six highlighted features */
+/* Masthead and highlighted features */
 .noor .intro {
   position: relative;
   background: var(--hero);

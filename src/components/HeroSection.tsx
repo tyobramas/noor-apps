@@ -14,6 +14,8 @@ import {
 import { useTextMotion } from "./useTextMotion";
 import { useEntranceFallback } from "./useEntranceFallback";
 import { HangingTasbih } from "./HangingTasbih";
+import { Kitab } from "./Kitab";
+import { books, hadithTotal } from "@/lib/hadith";
 import { links } from "@/lib/navigation";
 import { assetPath } from "@/lib/asset";
 import { previewUrl, numberLabel } from "@/lib/screens";
@@ -36,6 +38,15 @@ const slides = [
     text: "Cek jadwal salat, atur alarm azan, dan lihat sisa waktu menuju salat berikutnya.",
     images: ["home_dark", "home", "qibla"],
     target: "atmosfer",
+  },
+  {
+    label: "Hadits",
+    tag: "Ensiklopedia Hadits",
+    title: "Sembilan kitab,",
+    accent: "dalam genggaman.",
+    text: `Baca ${hadithTotal} entri hadis tanpa internet. Cari kata kunci dan tandai bacaan terakhir.`,
+    images: [null, "hadits", null],
+    target: "hadits",
   },
   {
     label: "Kiblat AR",
@@ -78,6 +89,7 @@ const slides = [
 const moreLinks = [
   ["atmosfer", "Atmosfer"],
   ["mushaf", "Mushaf"],
+  ["hadits", "Hadits"],
   ["nisa", "NISA AI"],
   ["widget", "Widget"],
 ];
@@ -320,7 +332,9 @@ export function HeroSection() {
     async function swap() {
       const incoming = Array.from(
         container.querySelectorAll<HTMLImageElement>(
-          ".handset img:not(.current)",
+          slides[requested].target === "hadits"
+            ? ".phone-1 img:not(.current), .portal .kitab img"
+            : ".handset img:not(.current)",
         ),
       );
       const animations = Array.from(
@@ -422,7 +436,7 @@ export function HeroSection() {
               const Heading = i === index ? "h1" : "div";
               return (
                 <div
-                  className="slide-copy"
+                  className={"slide-copy copy-" + item.target}
                   key={item.label}
                   aria-hidden={index !== i}
                 >
@@ -439,31 +453,42 @@ export function HeroSection() {
           </div>
           <div className="actions">
             <a className="primary" href={"#" + slide.target}>
-              Jelajahi fitur <ArrowDown size={20} />
+              {slide.target === "hadits" ? "Jelajahi kitab" : "Jelajahi fitur"}{" "}
+              <ArrowDown size={20} />
             </a>
             <StoreStatus />
           </div>
         </div>
-        <div className="portal">
+        <div className="portal" data-scene={slide.target}>
           <MosqueWindow />
+          {layers.some((i) => slides[i].target === "hadits") && (
+            <div className="hero-books">
+              <Kitab book={books[0]} />
+              <Kitab book={books[1]} />
+            </div>
+          )}
           {slides[0].images.map((_, n) => (
             <div key={n} className={"device handset phone-" + n}>
               <div className="display-glass">
-                {layers.map((slideIndex, layer) => (
-                  <img
-                    key={layer}
-                    className={layer === front ? "current" : undefined}
-                    src={previewUrl(slides[slideIndex].images[n])}
-                    alt={
-                      layer === front && n === 1
-                        ? "Noor Qalam — " + slide.label
-                        : ""
-                    }
-                    width="720"
-                    height="1600"
-                    fetchPriority={n === 1 ? "high" : "auto"}
-                  />
-                ))}
+                {layers.map((slideIndex, layer) => {
+                  const key = slides[slideIndex].images[n];
+                  if (!key) return null;
+                  return (
+                    <img
+                      key={layer}
+                      className={layer === front ? "current" : undefined}
+                      src={previewUrl(key)}
+                      alt={
+                        layer === front && n === 1
+                          ? "Noor Qalam — " + slide.label
+                          : ""
+                      }
+                      width="720"
+                      height="1600"
+                      fetchPriority={n === 1 ? "high" : "auto"}
+                    />
+                  );
+                })}
               </div>
             </div>
           ))}
