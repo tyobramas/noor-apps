@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AtmosphereShowcase } from "@/components/AtmosphereShowcase";
-import { Footer } from "@/components/Footer";
+import { LandingFooter } from "@/components/LandingFooter";
 import { HeroSection } from "@/components/HeroSection";
 import { IbadahGuideShowcase } from "@/components/IbadahGuideShowcase";
 import { LandscapeMushafCinema } from "@/components/LandscapeMushafCinema";
@@ -86,7 +86,7 @@ export default function HomePage() {
         <WidgetShowcase />
         <TrustSection />
       </main>
-      <Footer landing />
+      <LandingFooter />
     </div>
   );
 }

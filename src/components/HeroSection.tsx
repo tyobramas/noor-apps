@@ -14,6 +14,7 @@ import {
 import { useTextMotion } from "./useTextMotion";
 import { useEntranceFallback } from "./useEntranceFallback";
 import { HangingTasbih } from "./HangingTasbih";
+import { links } from "@/lib/navigation";
 import { assetPath } from "@/lib/asset";
 import { previewUrl, numberLabel } from "@/lib/screens";
 
@@ -74,19 +75,13 @@ const slides = [
   },
 ];
 
-const links = [
-  ["beranda", "Beranda"],
-  ["fitur", "Fitur"],
-  ["panduan", "Panduan"],
-  ["galeri", "Galeri"],
-  ["tanya", "Tanya jawab"],
-];
 const moreLinks = [
   ["atmosfer", "Atmosfer"],
   ["mushaf", "Mushaf"],
   ["nisa", "NISA AI"],
   ["widget", "Widget"],
 ];
+
 // Subtract the arch from a solid plane. The two inset faces and their cast
 // shadows always follow the same profile, including at mobile aspect ratios.
 const arch =

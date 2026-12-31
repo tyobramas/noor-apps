@@ -61,8 +61,7 @@
         .story .detail,
         .points article,
         .notes article,
-        .phase-example,
-        .directory
+        .phase-example
       ) {
       animation: nq-rise cubic-bezier(0.22, 0.65, 0.25, 1) both;
       animation-timeline: view();
@@ -118,6 +117,14 @@
       --start: 12%;
       --turn: -4deg;
       --lift: 74px;
+    }
+    .noor .release {
+      view-timeline-name: --arcade;
+    }
+    .noor .arcade {
+      animation: nq-pan linear both;
+      animation-timeline: --arcade;
+      animation-range: entry 0% cover 65%;
     }
     .noor .sky {
       isolation: isolate;

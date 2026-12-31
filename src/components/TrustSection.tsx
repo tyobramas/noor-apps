@@ -1,3 +1,7 @@
+import { ArrowUpRight } from "lucide-react";
+import { assetPath } from "@/lib/asset";
+import { ShareButton } from "./ShareButton";
+
 const PILLARS = [
   {
     code: "01",
@@ -71,20 +75,19 @@ export function TrustSection() {
               </article>
             ))}
           </div>
-          <nav className="directory" aria-label="Jelajahi Noor Qalam">
-            <a href="#atmosfer">Atmosfer</a>
-            <a href="#fitur">Fitur</a>
-            <a href="#mushaf">Mushaf</a>
-            <a href="#kiblat">Kiblat</a>
-            <a href="#panduan">Panduan</a>
-            <a href="#nisa">NISA AI</a>
-            <a href="#galeri">Galeri</a>
-            <a href="#widget">Widget</a>
-          </nav>
         </div>
       </section>
-      <section id="android" className="chapter release">
-        <div className="central wrap">
+      <section id="android" className="release">
+        <img
+          className="arcade"
+          src={assetPath("/assets/serambi.webp")}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          width="1600"
+          height="900"
+        />
+        <div className="wrap">
           <div className="eyebrow">Noor Qalam untuk Android</div>
           <h2>
             Segera hadir <em>di Google Play.</em>
@@ -93,17 +96,17 @@ export function TrustSection() {
             Noor Qalam masih dalam tahap Early Access. Peserta uji dapat membuka
             halaman aplikasi di Google Play.
           </p>
-          <a
-            className="inline-link"
-            href="https://play.google.com/store/apps/details?id=com.noor.muslim.app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Early Access di Google Play ↗
-          </a>
-          <a href="#beranda" className="inline-link">
-            Kembali ke atas ↑
-          </a>
+          <div className="release-actions">
+            <a
+              href="https://play.google.com/store/apps/details?id=com.noor.muslim.app"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Early Access di Google Play{" "}
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+            <ShareButton />
+          </div>
         </div>
       </section>
     </>
