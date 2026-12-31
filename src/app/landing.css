@@ -34,7 +34,6 @@
   --tint: #191c1c;
   --scene: var(--night);
   --sky-wash: #001725ca;
-  --hero: radial-gradient(ellipse at 75% 46%, #212525, #111314 55%, #0f1011);
   --gate: #061921;
   --jamb: #484842;
   --soffit: #090a0b;
@@ -182,6 +181,32 @@
   position: relative;
   background: var(--hero);
   overflow: clip;
+  isolation: isolate;
+}
+.noor .intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 75% 46%,
+    #212525,
+    #111314 55%,
+    #0f1011
+  );
+  opacity: 0;
+}
+.noor[data-theme="dark"] .intro::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .noor .intro::before {
+    transition: opacity 0.26s ease;
+  }
+  .noor .intro,
+  .noor .intro-copy :is(.eyebrow, em, p) {
+    transition: color 0.26s ease;
+  }
 }
 .noor
   :is(
@@ -232,6 +257,66 @@
 }
 .noor .right-links {
   gap: 20px;
+}
+/* Keep a full touch target around the smaller sun/moon track. */
+.noor .theme-switch {
+  --thumb: 30px;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 24px;
+  flex: none;
+}
+.noor .theme-track {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(2, var(--thumb));
+  grid-template-rows: var(--thumb);
+  place-items: center;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--soft);
+}
+.noor .theme-track::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: 50%;
+  background: var(--cta);
+  box-shadow: 0 2px 4px #14170e26;
+}
+.noor .theme-track svg {
+  position: relative;
+  stroke-width: 1.8;
+}
+.noor .theme-track svg:first-child {
+  color: var(--cta-text);
+}
+.noor[data-theme="dark"] .theme-track::before {
+  transform: translateX(100%);
+}
+.noor[data-theme="dark"] .theme-track svg:first-child {
+  color: inherit;
+  transform: rotate(-35deg);
+}
+.noor[data-theme="dark"] .theme-track svg:last-child {
+  color: var(--cta-text);
+  transform: rotate(-15deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .noor .theme-track,
+  .noor .theme-track::before,
+  .noor .theme-track svg {
+    transition:
+      transform 0.36s cubic-bezier(0.22, 0.8, 0.27, 1),
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
 }
 .noor .hamburger,
 .noor .actions .store,
@@ -1176,9 +1261,8 @@ body:has(.noor dialog[open]) {
     gap: 7px;
     margin-right: -7px;
   }
-  .noor .right-links .circle {
-    height: 39px;
-    width: 39px;
+  .noor .theme-switch {
+    --thumb: 27px;
   }
   .noor .showcase {
     display: flex;

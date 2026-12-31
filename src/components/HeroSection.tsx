@@ -177,27 +177,43 @@ function StoreStatus() {
 function Navigation() {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  function applyTheme(next?: string) {
-    const page = document.getElementById("beranda")!;
-    try {
-      const choice = next ?? localStorage.getItem("noor-theme");
-      if (choice === "dark" || choice === "light") page.dataset.theme = choice;
-      if (next) localStorage.setItem("noor-theme", next);
-    } catch {
-      if (next) page.dataset.theme = next;
-    }
-  }
+  const [dark, setDark] = useState(false);
   useEffect(() => {
     const system = matchMedia("(prefers-color-scheme: dark)");
+    const page = document.getElementById("beranda")!;
     function syncTheme() {
-      const page = document.getElementById("beranda")!;
-      page.dataset.theme = system.matches ? "dark" : "light";
-      applyTheme();
+      let saved: string | null = null;
+      try {
+        saved = localStorage.getItem("noor-theme");
+      } catch {
+        // The page still follows the system if storage is disabled.
+      }
+      const next =
+        saved === "dark" || saved === "light"
+          ? saved
+          : system.matches
+            ? "dark"
+            : "light";
+      page.dataset.theme = next;
+      setDark(next === "dark");
     }
     syncTheme();
     system.addEventListener("change", syncTheme);
     return () => system.removeEventListener("change", syncTheme);
   }, []);
+
+  function toggleTheme() {
+    const page = document.getElementById("beranda")!;
+    const next = page.dataset.theme === "dark" ? "light" : "dark";
+    page.dataset.theme = next;
+    setDark(next === "dark");
+    try {
+      localStorage.setItem("noor-theme", next);
+    } catch {
+      // Keep this choice for the current visit.
+    }
+  }
+
   return (
     <header
       className="mast wrap"
@@ -231,18 +247,17 @@ function Navigation() {
         <StoreStatus />
         <button
           type="button"
-          className="circle"
-          aria-label="Ganti tema terang atau gelap"
-          onClick={(e) =>
-            applyTheme(
-              getComputedStyle(e.currentTarget).colorScheme === "dark"
-                ? "light"
-                : "dark",
-            )
-          }
+          className="theme-switch"
+          role="switch"
+          aria-label="Mode gelap"
+          aria-checked={dark}
+          title={dark ? "Gunakan mode terang" : "Gunakan mode gelap"}
+          onClick={toggleTheme}
         >
-          <Moon className="on-day" />
-          <Sun className="on-night" />
+          <span className="theme-track" aria-hidden="true">
+            <Sun size={17} />
+            <Moon size={17} />
+          </span>
         </button>
         <button
           type="button"

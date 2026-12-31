@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { AtmosphereShowcase } from "@/components/AtmosphereShowcase";
 import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
@@ -12,6 +13,32 @@ import { assetPath } from "@/lib/asset";
 import type { CSSProperties } from "react";
 import "./landing.css";
 import "./landing-motion.css";
+
+// Share the production landing URL even when the static export is mirrored.
+const site = new URL(
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.noor-app.my.id/",
+);
+const title = "Noor Qalam — Al-Qur’an & Ibadah Harian";
+const description =
+  "Baca Al-Qur’an tanpa internet, cek jadwal salat, dan temukan arah kiblat dengan kamera. Tanpa iklan.";
+const image = {
+  url: new URL("assets/noor-qalam-senja.jpg", site).href,
+  alt: "Noor Qalam — Al-Qur’an & Ibadah Harian. Lentera emas dan masjid di waktu senja.",
+};
+
+export const metadata: Metadata = {
+  alternates: { canonical: site },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "Noor Qalam",
+    url: site,
+    title,
+    description,
+    images: [{ ...image, type: "image/jpeg", width: 1200, height: 630 }],
+  },
+  twitter: { card: "summary_large_image", title, description, images: [image] },
+};
 
 export default function HomePage() {
   const art = {
