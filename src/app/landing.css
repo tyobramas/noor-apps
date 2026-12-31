@@ -258,64 +258,122 @@
 .noor .right-links {
   gap: 20px;
 }
-/* Keep a full touch target around the smaller sun/moon track. */
+/* The hit area stays 44px high even when the bezel shrinks on mobile. */
 .noor .theme-switch {
-  --thumb: 30px;
+  --thumb: 32px;
   display: grid;
   place-items: center;
   height: 44px;
+  padding-inline: 4px;
   border-radius: 24px;
   flex: none;
 }
 .noor .theme-track {
-  display: grid;
+  --sunlight: #ffcd6c;
+  --moonlight: #4be0b0;
   position: relative;
+  display: grid;
   grid-template-columns: repeat(2, var(--thumb));
   grid-template-rows: var(--thumb);
   place-items: center;
-  padding: 3px;
-  border: 1px solid var(--rule);
+  padding: 1px;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--tint);
-  color: var(--soft);
+  background:
+    linear-gradient(110deg, #392d20, #101e1c 53%, #01342b) padding-box,
+    linear-gradient(
+        90deg,
+        var(--sunlight),
+        #513d25 38%,
+        #0c1e1a 52%,
+        var(--moonlight)
+      )
+      border-box;
+  box-shadow:
+    inset 0 2px 5px #0009,
+    0 0 0 2px #0b1614,
+    0 0 0 3px #26342f,
+    0 -1px 0 3px #6d766f,
+    0 1px 0 3px #070f0c,
+    0 4px 8px 2px #09150e36;
 }
+/* The sliding glass disk sits under the two independently lit symbols. */
 .noor .theme-track::before {
   content: "";
   position: absolute;
-  left: 3px;
+  left: 1px;
   width: var(--thumb);
   height: var(--thumb);
   border-radius: 50%;
-  background: var(--cta);
-  box-shadow: 0 2px 4px #14170e26;
+  background:
+    radial-gradient(
+      circle at 48% 58%,
+      transparent 12%,
+      #0c13139c 67%,
+      #030d09 70%
+    ),
+    #976021;
+  box-shadow:
+    inset 0 1px 0 0.5px #fff5d3ab,
+    inset 0 -1px 2px #cf8d37,
+    inset 0 0 0 2px #504638,
+    0 1px 4px 1px #000b,
+    -2px 0 5px #ffc05273;
 }
 .noor .theme-track svg {
   position: relative;
-  stroke-width: 1.8;
+  pointer-events: none;
 }
-.noor .theme-track svg:first-child {
-  color: var(--cta-text);
+.noor .theme-track .theme-sun {
+  color: #fff2b9;
+  fill: var(--sunlight);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 3px #ffb537);
+}
+.noor .theme-moon {
+  color: #98d8be;
+  transform: scale(0.72) rotate(14deg);
+  filter: drop-shadow(0 0 2px #42db9e99);
 }
 .noor[data-theme="dark"] .theme-track::before {
   transform: translateX(100%);
+  background-color: #08785a;
+  box-shadow:
+    inset 0 1px 0 0.5px #dcfff2bb,
+    inset 0 -1px 2px #46c69d,
+    inset 0 0 0 2px #30433e,
+    0 1px 4px 1px #000b,
+    2px 0 5px #29eaac88;
 }
-.noor[data-theme="dark"] .theme-track svg:first-child {
-  color: inherit;
-  transform: rotate(-35deg);
+.noor[data-theme="dark"] .theme-sun {
+  color: var(--sunlight);
+  transform: scale(0.72) rotate(-45deg);
 }
-.noor[data-theme="dark"] .theme-track svg:last-child {
-  color: var(--cta-text);
-  transform: rotate(-15deg);
+.noor[data-theme="dark"] .theme-moon {
+  color: #ecfff9;
+  transform: none;
+  filter: drop-shadow(0 0 3px var(--moonlight));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .noor .theme-track,
   .noor .theme-track::before,
   .noor .theme-track svg {
     transition:
-      transform 0.36s cubic-bezier(0.22, 0.8, 0.27, 1),
-      background-color 0.25s,
-      color 0.25s,
-      border-color 0.25s;
+      transform 0.38s cubic-bezier(0.22, 0.8, 0.27, 1),
+      background-color 0.28s,
+      color 0.28s,
+      box-shadow 0.28s;
+  }
+  .noor .theme-track {
+    transition: transform 0.18s ease;
+  }
+  .noor .theme-switch:active .theme-track {
+    transform: scale(0.96);
+  }
+}
+@media (forced-colors: active) {
+  .noor .theme-track,
+  .noor .theme-track::before {
+    outline: 1px solid ButtonText;
   }
 }
 .noor .hamburger,

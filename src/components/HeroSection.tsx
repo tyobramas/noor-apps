@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Menu,
-  Moon,
   Pause,
   Play,
   Sun,
@@ -255,8 +254,18 @@ function Navigation() {
           onClick={toggleTheme}
         >
           <span className="theme-track" aria-hidden="true">
-            <Sun size={17} />
-            <Moon size={17} />
+            <Sun className="theme-sun" size={18} />
+            <svg
+              className="theme-moon"
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="currentColor"
+            >
+              <path d="M13.5 2a10 10 0 1 0 8.3 14A9 9 0 0 1 13.5 2Z" />
+              <path d="m17 7 .5 1.8 1.8.5-1.8.5-.5 1.8-.5-1.8-1.8-.5 1.8-.5Z" />
+              <circle cx="20.6" cy="5.6" r=".72" />
+            </svg>
           </span>
         </button>
         <button
