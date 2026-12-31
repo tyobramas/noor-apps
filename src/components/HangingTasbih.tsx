@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { assetPath } from "@/lib/asset";
 
 // Sample individual stones and spacers from the same product photo as the
@@ -22,10 +22,13 @@ function drawStrand(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   const scale = height / 440;
-  const joint = Math.max(width / 2, width - 92);
+  const gutter = canvas.parentElement!.clientWidth;
+  const bleed = width - gutter;
+  const joint = Math.max(gutter / 2, gutter - 92);
   canvas.parentElement!.style.setProperty("--joint", joint + "px");
+  // Rasterize the stones only on resize. The thread moves as a single layer.
   ctx.scale(ratio, ratio);
-  ctx.translate(joint, 0);
+  ctx.translate(joint + bleed, 0);
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = "high";
   const sx = image.naturalWidth / 724,
@@ -52,11 +55,18 @@ function drawStrand(canvas: HTMLCanvasElement, image: HTMLImageElement) {
       17,
       17,
     );
+    const glint = ctx!.createRadialGradient(x - 3, y - 4, .2, x - 2, y - 3, 12);
+    glint.addColorStop(0, "#fffaddaa");
+    glint.addColorStop(.17, "#eefff01c");
+    glint.addColorStop(.68, "#28351800");
+    glint.addColorStop(1, "#00160ab8");
+    ctx!.fillStyle = glint;
+    ctx!.fillRect(x - 9, y - 9, 18, 18);
     ctx!.restore();
   }
   // Keep the bead spacing constant along both curves as the gutter widens.
   const run = joint / scale;
-  for (let i = 0, x = 0; x < run + 18; i++) {
+  for (let i = 0, x = 0; x < run + bleed / scale + 18; i++) {
     const slope = 0.06 + (0.86 * x) / run;
     stone(
       -9 - x,
@@ -83,104 +93,178 @@ function drawStrand(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   );
 }
 
+const source = assetPath("/assets/tasbih-jade.webp");
+const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
+
 export function HangingTasbih() {
   const beads = useRef<HTMLCanvasElement>(null);
   const drop = useRef<HTMLSpanElement>(null);
+  const fringe = useRef<HTMLSpanElement>(null);
   const photo = useRef<HTMLImageElement>(null);
-  const drag = useRef<{ x: number; angle: number } | null>(null);
-  const direction = useRef(1);
 
   useEffect(() => {
-    const canvas = beads.current!,
-      image = photo.current!;
-    const redraw = () => drawStrand(canvas, image);
-    const observer = new ResizeObserver(redraw);
+    const canvas = beads.current!;
+    const button = canvas.parentElement!;
+    const pendant = drop.current!;
+    const silk = fringe.current!;
+    const image = photo.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    let length = 1, limit = 0, frame = 0, timer = 0, last = 0;
+    let angle = 0, speed = 0, tail = 0, tailSpeed = 0, direction = 1;
+    let drag: { id: number; x: number; start: number; target: number; moved: boolean } | null = null;
+
+    function draw() {
+      // The top stays anchored. The clasp yields slightly to the moving weight.
+      const shift = -angle * length * .0014;
+      canvas.style.transform = `skewX(${Math.atan(shift / (length * 1.1))}rad)`;
+      pendant.style.transform = `translateX(${shift}px) rotate(${angle}deg) rotateY(${speed * .17}deg)`;
+      silk.style.transform = `rotate(${tail - angle}deg)`;
+      const lift = Math.min(1, Math.abs(speed) / 120 + Math.abs(angle) / 28 + (drag ? .35 : 0));
+      pendant.style.setProperty("--lift", String(lift));
+      pendant.style.setProperty("--shine", (speed * .65 + angle * 2) + "%");
+    }
+
+    function enabled() {
+      return visible && !document.hidden && !reduced.matches;
+    }
+
+    function wake() {
+      window.clearTimeout(timer);
+      if (!frame && enabled()) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    }
+
+    function nudge(strength: number) {
+      if (drag || !enabled()) return;
+      speed = clamp(speed + strength * direction, limit * 8);
+      direction *= -1;
+      wake();
+    }
+
+    function tick(now: number) {
+      frame = 0;
+      const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 30));
+      last = now;
+      // Damped pendulum followed by a lighter, separately hinged tassel.
+      // Integrate in small steps even when a mobile frame is delayed.
+      const steps = Math.max(1, Math.ceil(dt * 120));
+      const h = dt / steps;
+      for (let i = 0; i < steps; i++) {
+        const force = drag
+          ? (drag.target - angle) * 1100 - 54 * speed
+          : -43 * angle - 2.9 * speed;
+        speed = clamp(speed + force * h, limit * 10);
+        angle = clamp(angle + speed * h, limit);
+        tailSpeed += (112 * (angle - tail) - 9.5 * tailSpeed) * h;
+        tail = clamp(tail + tailSpeed * h, limit);
+      }
+      if (Math.abs(angle - (drag?.target ?? 0)) + Math.abs(tail - angle) +
+          (Math.abs(speed) + Math.abs(tailSpeed)) / 6 < .06) {
+        angle = tail = drag?.target ?? 0;
+        speed = tailSpeed = 0;
+        if (!drag) timer = window.setTimeout(() => nudge(13), 6500);
+      } else {
+        frame = requestAnimationFrame(tick);
+      }
+      draw();
+    }
+
+    function resize() {
+      drawStrand(canvas, image);
+      length = Math.max(1, pendant.offsetHeight);
+      const margin = Math.min(button.clientWidth / 2, 92);
+      // Leave clearance for the logo and the left edge, even at 320px.
+      limit = Math.min(19, Math.max(5, (margin / length - .13) * 48));
+      angle = clamp(angle, limit);
+      tail = clamp(tail, limit);
+      draw();
+    }
+
+    function sync() {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      drag = null;
+      speed = tailSpeed = angle = tail = 0;
+      draw();
+      if (enabled()) nudge(23);
+    }
+
+    function down(e: PointerEvent) {
+      if (!e.isPrimary || e.button !== 0 || !enabled()) return;
+      button.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, x: e.clientX, start: angle, target: angle, moved: false };
+      speed = 0;
+      wake();
+    }
+
+    function move(e: PointerEvent) {
+      if (!drag || drag.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x;
+      drag.moved ||= Math.abs(dx) > 3;
+      drag.target = clamp(drag.start - Math.atan2(dx, length) * 180 / Math.PI, limit);
+      wake();
+    }
+
+    function release(e: PointerEvent) {
+      if (!drag || drag.id !== e.pointerId) return;
+      const tap = !drag.moved && e.type === "pointerup";
+      // Retain momentum if a fast flick ends between animation frames.
+      if (drag.moved && e.type === "pointerup") {
+        speed = clamp(speed + (drag.target - angle) * 6, limit * 8);
+      }
+      drag = null;
+      if (tap) nudge(limit * 6.6);
+      else wake();
+    }
+
+    function hover(e: PointerEvent) {
+      if (e.pointerType === "mouse" && Math.abs(speed) < 14) nudge(28);
+    }
+
+    function click(e: MouseEvent) {
+      if (e.detail === 0) nudge(limit * 6.6); // Keyboard and assistive technology.
+    }
+
+    const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    image.addEventListener("load", redraw);
+    const view = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    view.observe(button);
+    const events = new AbortController();
+    const { signal } = events;
+    image.addEventListener("load", resize, { signal });
+    reduced.addEventListener("change", sync, { signal });
+    document.addEventListener("visibilitychange", sync, { signal });
+    button.addEventListener("pointerenter", hover, { signal });
+    button.addEventListener("pointerdown", down, { signal });
+    button.addEventListener("pointermove", move, { signal });
+    button.addEventListener("pointerup", release, { signal });
+    button.addEventListener("lostpointercapture", release, { signal });
+    button.addEventListener("click", click, { signal });
     return () => {
       observer.disconnect();
-      image.removeEventListener("load", redraw);
+      view.disconnect();
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      events.abort();
     };
   }, []);
 
-  function swing(from = 0, push = 0) {
-    const el = drop.current!;
-    el.getAnimations().forEach((a) => a.cancel());
-    el.style.transform = "";
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const frames = Array.from({ length: 91 }, (_, i) => {
-      const t = i / 45;
-      const angle =
-        (from * Math.cos(10 * t) + push * Math.sin(10 * t)) *
-        Math.exp(-2.9 * t);
-      return { transform: "rotate(" + (i === 90 ? 0 : angle) + "deg)" };
-    });
-    el.animate(frames, { duration: 2000 });
-  }
-  function move(e: PointerEvent<HTMLButtonElement>) {
-    if (!drag.current || !e.currentTarget.hasPointerCapture(e.pointerId))
-      return;
-    const dx = e.clientX - drag.current.x;
-    const angle = (Math.atan2(-dx, drop.current!.offsetHeight) * 180) / Math.PI;
-    drag.current.angle = Math.max(-9, Math.min(9, angle));
-    drop.current!.style.transform = "rotate(" + drag.current.angle + "deg)";
-  }
-  function release() {
-    const angle = drag.current?.angle ?? 0;
-    drag.current = null;
-    if (Math.abs(angle) > 1) swing(angle);
-    else {
-      swing(angle, 10 * direction.current);
-      direction.current *= -1;
-    }
-  }
-
   return (
-    <button
-      type="button"
-      className="tasbih"
-      title="Ayunkan tasbih"
-      aria-label="Ayunkan tasbih"
-      onPointerDown={(e) => {
-        if (
-          !e.isPrimary ||
-          e.button !== 0 ||
-          matchMedia("(prefers-reduced-motion: reduce)").matches
-        )
-          return;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        const el = drop.current!;
-        const angle =
-          (Math.asin(new DOMMatrix(getComputedStyle(el).transform).b) * 180) /
-          Math.PI;
-        el.getAnimations().forEach((a) => a.cancel());
-        el.style.transform = "rotate(" + angle + "deg)";
-        drag.current = { x: e.clientX, angle };
-      }}
-      onPointerMove={move}
-      onPointerUp={(e) => {
-        if (e.isPrimary && drag.current) release();
-      }}
-      onLostPointerCapture={() => {
-        if (drag.current) {
-          swing(drag.current.angle);
-          drag.current = null;
-        }
-      }}
-      onClick={(e) => {
-        if (e.detail === 0) release();
-      }}
-    >
+    <button type="button" className="tasbih" aria-label="Ayunkan tasbih"
+      style={{ "--jade": `url("${source}")` } as CSSProperties}>
       <canvas ref={beads} aria-hidden="true" />
-      <span className="strand" ref={drop}>
-        <img
-          ref={photo}
-          width="341"
-          height="1024"
-          src={assetPath("/assets/tasbih-jade.webp")}
-          alt=""
-          draggable={false}
-        />
+      <span className="strand" ref={drop} aria-hidden="true">
+        <span className="crescent">
+          <img ref={photo} width="341" height="1024" src={source} alt="" draggable={false} />
+        </span>
+        <span className="tassel" ref={fringe} />
       </span>
     </button>
   );

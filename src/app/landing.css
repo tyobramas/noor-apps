@@ -2027,65 +2027,77 @@ body:has(.noor dialog[open]) {
   user-select: none;
   cursor: grab;
   -webkit-tap-highlight-color: transparent;
-  filter: drop-shadow(2px 5px 3px #21140238);
-}
-.noor .tasbih canvas {
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.noor .strand {
-  position: absolute;
-  height: 49%;
-  aspect-ratio: 0.68;
-  left: var(--joint, 50%);
-  translate: -50% 0;
-  bottom: 0;
-  pointer-events: none;
-  transform-origin: 50% 1%;
-  overflow: hidden;
-}
-.noor .strand img {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 224%;
-  width: 100%;
-  object-fit: fill;
+  --cast: #301d0b50;
+  --contact: #28130755;
+  --exposure: 1.05;
+  --depth: clamp(3px, .5vw, 9px);
+  -webkit-touch-callout: none;
 }
 .noor[data-theme="dark"] .tasbih {
-  filter: drop-shadow(2px 6px 4px #0007) brightness(1.29);
+  --cast: #000b;
+  --contact: #0009;
+  --exposure: 1.35;
+}
+.noor .tasbih canvas {
+  /* Keep the strand continuous at the viewport edge during a pull. */
+  margin-left: -10px;
+  width: calc(100% + 10px);
+  max-width: none;
+  height: 100%;
+  pointer-events: none;
+  transform-origin: center top;
+  filter: brightness(var(--exposure)) drop-shadow(1px 2px 1px var(--contact))
+    drop-shadow(3px 6px 3px var(--cast));
+}
+/* The shared photograph has a pivot at (167, 574), then a ring at y=714. */
+.noor .strand {
+  --lift: 0;
+  --soft: calc(var(--depth) * (1 + .7 * var(--lift)));
+  position: absolute;
+  height: 46.5%;
+  aspect-ratio: 341 / 450;
+  left: var(--joint, 50%);
+  translate: -49% 0;
+  top: 51%;
+  pointer-events: none;
+  transform-origin: 49% 0;
+  filter: brightness(var(--exposure)) drop-shadow(1px 3px 1.5px var(--contact))
+    drop-shadow(calc(.85 * var(--soft)) calc(1.55 * var(--soft)) var(--soft) var(--cast));
+}
+.noor .strand > span {
+  position: absolute;
+  inset: 0;
+}
+.noor .crescent {
+  overflow: hidden;
+  clip-path: inset(0 0 68% 0);
+}
+.noor .crescent img {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+}
+.noor .crescent::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, transparent 14%, #ffefb8aa 29%, transparent 42%)
+    var(--shine, 0%) 0 / 170% 100% no-repeat;
+  opacity: calc(.1 + .75 * var(--lift));
+  mask: var(--jade) center bottom / 100% auto no-repeat;
+}
+.noor .tassel {
+  background: var(--jade) center bottom / 100% auto no-repeat;
+  clip-path: inset(30.5% 0 0 0);
+  transform-origin: 49% 31%;
 }
 .noor .tasbih:active {
   cursor: grabbing;
-}
-.noor .tasbih:active .strand {
-  filter: brightness(1.18);
+  --exposure: 1.4;
 }
 .noor .tasbih:focus-visible {
   outline-offset: -2px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .noor .strand {
-    animation: nq-settle 3.2s ease-in-out 1;
-  }
-  @keyframes nq-settle {
-    0% {
-      transform: rotate(-3deg);
-    }
-    25% {
-      transform: rotate(2deg);
-    }
-    50% {
-      transform: rotate(-1deg);
-    }
-    75% {
-      transform: rotate(0.5deg);
-    }
-    100% {
-      transform: rotate(0deg);
-    }
-  }
 }
 @media (max-width: 759px) {
   .noor .mast.wrap {
