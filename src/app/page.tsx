@@ -22,8 +22,8 @@ const title = "Noor Qalam — Al-Qur’an & Ibadah Harian";
 const description =
   "Baca Al-Qur’an tanpa internet, cek jadwal salat, dan temukan arah kiblat dengan kamera. Tanpa iklan.";
 const image = {
-  url: new URL("assets/noor-qalam-mushaf.png", site).href,
-  alt: "Noor Qalam — Al-Qur’an & Ibadah Harian. Tiga ponsel di depan gerbang masjid, dengan halaman Al-Fatihah di tengah.",
+  url: new URL("assets/noor-qalam-dashboard.png", site).href,
+  alt: "Beranda Noor Qalam dengan jadwal salat di tengah, Mushaf Al-Fatihah di kiri, dan Asbabun Nuzul di kanan.",
 };
 
 export const metadata: Metadata = {
