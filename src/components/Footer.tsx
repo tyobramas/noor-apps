@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Mail } from "lucide-react";
 import { assetPath } from "@/lib/asset";
 
 export function Footer({ landing = false }: { landing?: boolean }) {
@@ -33,9 +34,9 @@ export function Footer({ landing = false }: { landing?: boolean }) {
           </p>
         </div>
 
-        <div className="pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#F7F4EC]/50">
+        <div className="pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#F7F4EC]/75">
           <span>© 2026 Noor Qalam.</span>
-          <div className="flex flex-wrap items-center gap-5">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <Link
               href="/privacy"
               className="hover:text-[#DFC07A] transition-colors"
@@ -50,9 +51,11 @@ export function Footer({ landing = false }: { landing?: boolean }) {
             </Link>
             <a
               href="mailto:bramastyokusumo@gmail.com"
-              className="hover:text-[#DFC07A] transition-colors"
+              aria-label="Kirim email ke Bramastyo Kusumo"
+              className="inline-flex min-h-11 items-center gap-2 text-[#DFC07A] hover:text-[#F7F4EC] transition-colors"
             >
-              bramastyokusumo@gmail.com
+              <Mail size={15} aria-hidden="true" />
+              Bramastyo Kusumo
             </a>
           </div>
         </div>
