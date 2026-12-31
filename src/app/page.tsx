@@ -22,8 +22,8 @@ const title = "Noor Qalam — Al-Qur’an & Ibadah Harian";
 const description =
   "Baca Al-Qur’an tanpa internet, cek jadwal salat, dan temukan arah kiblat dengan kamera. Tanpa iklan.";
 const image = {
-  url: new URL("assets/noor-qalam-senja.jpg", site).href,
-  alt: "Noor Qalam — Al-Qur’an & Ibadah Harian. Lentera emas dan masjid di waktu senja.",
+  url: new URL("assets/noor-qalam-mushaf.png", site).href,
+  alt: "Noor Qalam — Al-Qur’an & Ibadah Harian. Tiga ponsel di depan gerbang masjid, dengan halaman Al-Fatihah di tengah.",
 };
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     url: site,
     title,
     description,
-    images: [{ ...image, type: "image/jpeg", width: 1200, height: 630 }],
+    images: [{ ...image, type: "image/png", width: 1200, height: 630 }],
   },
   twitter: { card: "summary_large_image", title, description, images: [image] },
 };
