@@ -398,7 +398,7 @@
 }
 .noor .slide-copy {
   grid-area: 1 / 1;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.14s ease-in;
 }
 .noor .slide-copy[aria-hidden="true"] {
   opacity: 0;
@@ -406,7 +406,7 @@
   user-select: none;
 }
 .noor .slide-copy[aria-hidden="false"] {
-  transition: opacity 0.4s 0.11s ease;
+  transition: opacity 0.3s 0.14s ease-out;
 }
 .noor .intro-copy .headline {
   font-family: var(--font-serif), Georgia, serif;
@@ -460,6 +460,25 @@
   justify-self: center;
   perspective: 1600px;
 }
+/* Grow the whole composition, including the height cap on short laptops.
+   Bias the extra width toward the outer gutter, away from the headline. */
+@media (min-width: 1024px) {
+  /* Leave the full navigation row visible on shorter laptop screens. */
+  .noor .mast {
+    height: clamp(68px, 9.75svh, 98px);
+  }
+  .noor .showcase {
+    padding-block: clamp(11px, 2.15svh, 22px) clamp(20px, 3.4svh, 32px);
+  }
+  .noor .intro .chooser {
+    height: clamp(62px, 8.8svh, 96px);
+  }
+  .noor .portal {
+    width: 106%;
+    max-width: min(84.8svh, 763.2px);
+    left: 2%;
+  }
+}
 .noor .portal svg {
   position: absolute;
   inset: 0;
@@ -471,15 +490,7 @@
   position: absolute;
   inset: 0;
   clip-path: url(#gate);
-  overflow: hidden;
-  background: var(--gate);
-}
-/* Blur the view through the cutout, leaving its lip and foreground in focus. */
-.noor .vista::before {
-  content: "";
-  position: absolute;
-  inset: -1%;
-  filter: blur(clamp(1.8px, 0.25vw, 4px));
+  /* Only the inset arch casts a soft shadow. Keep the landscape sharp. */
   background:
     linear-gradient(transparent 62%, var(--gate) 80%),
     var(--scene) 103% top/172% 101% no-repeat,
@@ -534,20 +545,19 @@
 .noor .handset img.current {
   z-index: 1;
 }
+/* Slide a fully opaque screen over the old one. No alpha blending,
+   animated filters or geometry changes during the swap. */
+.noor .portal[data-reverse="true"] {
+  --enter-from: -100%;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .noor .handset img.current {
-    animation: noor-swap 0.72s cubic-bezier(0.23, 0.76, 0.24, 1);
+  .noor .handset img.entering {
+    animation: noor-swap 0.54s cubic-bezier(0.32, 0.04, 0.16, 1);
   }
 }
 @keyframes noor-swap {
-  from {
-    opacity: 0;
-    transform: scale(1.055) translateY(1%);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+  from { transform: translate3d(var(--enter-from, 100%), 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 .noor .phone-0 {
   transform: translateX(-91%) rotateY(14deg) rotate(-4deg);
@@ -561,7 +571,7 @@
   z-index: 2;
 }
 .noor :is(.phone-0, .phone-2) img {
-  filter: brightness(0.87) blur(clamp(0.3px, 0.045vw, 0.7px));
+  filter: brightness(0.87);
 }
 .noor .chooser {
   border-top: 1px solid var(--rule);

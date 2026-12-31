@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { siteUrl } from "@/lib/site";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 
 export const metadata: Metadata = {
+  alternates: { canonical: siteUrl("terms/") },
   title: "Sumber Data & Disclaimer — Noor Qalam (com.noor.muslim.app)",
   description:
     "Transparansi sumber rujukan mushaf Al-Qur'an, Asbabun Nuzul, hadits, doa, jadwal sholat, serta batasan Kiblat AR, asisten AI, dan kalkulator syariah pada aplikasi Noor Qalam.",

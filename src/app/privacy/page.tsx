@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { siteUrl } from "@/lib/site";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 
 export const metadata: Metadata = {
+  alternates: { canonical: siteUrl("privacy/") },
   title: "Kebijakan Privasi (Privacy Policy) — Noor Qalam (com.noor.muslim.app)",
   description:
     "Kebijakan Privasi resmi aplikasi Noor Qalam - Al-Qur'an & Ibadah (com.noor.muslim.app) dalam Bahasa Indonesia dan Bahasa Inggris.",

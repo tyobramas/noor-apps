@@ -310,8 +310,9 @@ const dwell = 5600;
 export function HeroSection() {
   useEntranceFallback();
   const [requested, setRequested] = useState(0);
-  const [layers, setLayers] = useState([0, 0]);
+  const [layers, setLayers] = useState([0, -1]);
   const [front, setFront] = useState(0);
+  const [previous, setPrevious] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const hero = useRef<HTMLElement>(null);
   const touch = useRef<[number, number] | null>(null);
@@ -330,18 +331,14 @@ export function HeroSection() {
     let cancelled = false;
     const container = hero.current!;
     async function swap() {
-      const incoming = Array.from(
-        container.querySelectorAll<HTMLImageElement>(
-          slides[requested].target === "hadits"
-            ? ".phone-1 img:not(.current), .portal .kitab img"
-            : ".handset img:not(.current)",
-        ),
-      );
-      const animations = Array.from(
-        container.querySelectorAll(".handset img.current"),
-      ).flatMap((el) => el.getAnimations());
-      await Promise.allSettled(animations.map((a) => a.finished));
-      if (cancelled) return;
+      // A new request can supersede a pending decode. Only recycle the
+      // rear surface after the opaque screen above it covers the whole bezel.
+      const current = container.querySelector(".phone-1 img.current");
+      const running = current?.getAnimations?.() ?? [];
+      if (running.length) {
+        await Promise.allSettled(running.map((animation) => animation.finished));
+        if (cancelled) return;
+      }
       if (layers[back] !== requested) {
         setLayers((values) =>
           values.map((v, i) => (i === back ? requested : v)),
@@ -349,32 +346,23 @@ export function HeroSection() {
         return;
       }
       try {
+        const incoming = Array.from(
+          container.querySelectorAll<HTMLImageElement>(
+            slides[requested].target === "hadits"
+              ? ".phone-1 img:not(.current), .hero-books img"
+              : ".handset img:not(.current)",
+          ),
+        );
         await Promise.all(incoming.map((image) => image.decode()));
         if (cancelled) return;
+        setPrevious(index);
         setFront(back);
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          container.querySelectorAll(".handset").forEach((el, n) => {
-            const arc =
-              n === 1
-                ? "translate3d(0,-1.7%,22px) rotateY(-3deg)"
-                : "translate3d(" + (n === 0 ? "-6%" : "6%") + ",1%,-12px)";
-            el.animate(
-              [
-                { transform: "none" },
-                { transform: arc, offset: 0.4 },
-                { transform: "none" },
-              ],
-              {
-                duration: 720,
-                easing: "cubic-bezier(.4,0,.2,1)",
-                composite: "add",
-              },
-            );
-          });
-        }
       } catch {
         // Failed or interrupted downloads must never replace a working screen.
-        if (!cancelled) setRequested(index);
+        if (!cancelled) {
+          setLayers((values) => values.map((v, i) => (i === back ? -1 : v)));
+          setRequested(index);
+        }
       }
     }
     void swap();
@@ -429,6 +417,9 @@ export function HeroSection() {
           (touch.current = [e.touches[0].clientX, e.touches[0].clientY])
         }
         onTouchEnd={swipe}
+        onTouchCancel={() => {
+          touch.current = null;
+        }}
       >
         <div className="intro-copy">
           <div className="intro-text" aria-live={paused ? "polite" : "off"}>
@@ -459,9 +450,15 @@ export function HeroSection() {
             <StoreStatus />
           </div>
         </div>
-        <div className="portal" data-scene={slide.target}>
+        <div
+          className="portal"
+          data-scene={slide.target}
+          data-reverse={
+            previous !== null && (index - previous + count) % count > count / 2
+          }
+        >
           <MosqueWindow />
-          {layers.some((i) => slides[i].target === "hadits") && (
+          {layers.some((i) => slides[i]?.target === "hadits") && (
             <div className="hero-books">
               <Kitab book={books[0]} />
               <Kitab book={books[1]} />
@@ -471,12 +468,19 @@ export function HeroSection() {
             <div key={n} className={"device handset phone-" + n}>
               <div className="display-glass">
                 {layers.map((slideIndex, layer) => {
-                  const key = slides[slideIndex].images[n];
+                  const key = slides[slideIndex]?.images[n];
                   if (!key) return null;
+                  const prior =
+                    previous === null ? null : slides[previous].images[n];
+                  const moving = prior && prior !== key;
                   return (
                     <img
                       key={layer}
-                      className={layer === front ? "current" : undefined}
+                      className={
+                        layer === front
+                          ? moving ? "current entering" : "current"
+                          : undefined
+                      }
                       src={previewUrl(key)}
                       alt={
                         layer === front && n === 1
@@ -485,6 +489,7 @@ export function HeroSection() {
                       }
                       width="720"
                       height="1600"
+                      decoding="async"
                       fetchPriority={n === 1 ? "high" : "auto"}
                     />
                   );

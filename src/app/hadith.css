@@ -140,7 +140,7 @@
   pointer-events: none;
   opacity: 0;
   transform: translateY(3%) scale(.94);
-  transition: transform .62s ease, opacity .36s ease;
+  transition: transform .22s ease-in, opacity .18s ease-in;
 }
 .noor .hero-books .kitab {
   width: 34%;
@@ -155,12 +155,14 @@
   transform: perspective(850px) rotateY(13deg) rotateZ(6deg);
 }
 .noor .portal :is(.phone-0, .phone-2) {
-  transition: opacity .38s ease;
+  transition: opacity .32s .18s ease-out;
 }
 .noor .portal[data-scene="hadits"] :is(.phone-0, .phone-2) {
   opacity: 0;
+  transition: opacity .18s ease-in;
 }
 .noor .portal[data-scene="hadits"] .hero-books {
+  transition: transform .36s .18s ease-out, opacity .32s .18s ease-out;
   opacity: 1;
   transform: none;
 }

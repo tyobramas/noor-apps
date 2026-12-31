@@ -38,9 +38,6 @@ const amiri = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Noor Qalam — Al-Qur'an LPMQ, Kiblat AR & Ibadah Offline",
-  description:
-    "Pendamping ibadah Muslim yang tenang, presisi, dan bebas iklan. Mushaf Al-Qur'an Kemenag RI 6.236 ayat offline lengkap dengan Asbabun Nuzul, Kiblat Satelit, Rute Ka'bah & Mode AR, Mode Gelap Kiswah, 12 panduan Sholat Sunnah, Panduan Sholat Bergambar, 316 doa dalam 10 kategori, Ramadhan Hub, 9 kitab hadits Kutubut Tis'ah, widget layar utama realistis, dan asisten NISA AI.",
   icons: {
     icon: assetPath("/assets/favicon-c.png"),
   },
