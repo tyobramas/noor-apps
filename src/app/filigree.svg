@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#ebc581">
+  <defs>
+    <g id="vine">
+      <path d="M3 56C7 46 1 32 13 27C19 24 27 27 25 34C23 42 12 38 16 32C18 30 20 32 19 34M3 41C4 23 12 22 23 23M5 5Q5 20 23 23" fill="none" stroke="#ebc581" stroke-width="1.4"/>
+      <path d="M4 19Q11 21 9 30Q3 28 4 19M6 50Q20 44 11 33Q12 40 6 43M5 8Q1 18 19 22Q9 19 5 8"/>
+      <circle cx="3" cy="60" r="1.8"/>
+    </g>
+  </defs>
+  <use href="#vine"/><use href="#vine" transform="matrix(0 1 1 0 0 0)"/>
+  <path d="M9 9Q19 10 19 19Q10 19 9 9M22 22Q31 23 33 33Q23 31 22 22"/>
+  <circle cx="36" cy="36" r="1.7"/>
+</svg>

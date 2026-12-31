@@ -38,13 +38,101 @@
   border-radius: 2%;
   box-shadow: 0 1px 1px #21140e66;
 }
-.noor .binding span {
+/* The foil, type and binding scale with the book, including at phone widths. */
+.noor .volumes .kitab {
+  container-type: inline-size;
+}
+.noor .volumes .binding::before {
+  background:
+    linear-gradient(90deg, #001c16bf, #eacb7933 2%, #001611b3 6%, #061f19 7%, #ffe7b341 7.6%, transparent 10%, transparent 98%, #0006),
+    repeating-linear-gradient(63deg, #ffeda70b 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(117deg, #0514120c 0 1px, transparent 1px 3px),
+    linear-gradient(#08211ef5, #092c26db 23%, #0c29219c 36%, transparent 52%, #1e120514 81%, #041713ba);
+}
+.noor .volumes .binding::after {
+  inset: 3.3% 5.5% 3.3% 12.5%;
+  border-color: #d9af69bd;
+  border-radius: 0;
+  outline: 0.36cqw solid #f8d999a6;
+  outline-offset: 1cqw;
+  pointer-events: none;
+}
+.noor .spine {
   position: absolute;
-  inset: 14% 5% auto 9%;
-  font: 600 4.7cqw/1.1 var(--font-serif), serif;
-  letter-spacing: -.03em;
-  text-shadow: 0 2px 3px #001f19;
+  inset: 0 auto 0 0;
+  width: 7%;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  font: 600 4.3cqw/1 var(--font-serif), serif;
+  letter-spacing: .08em;
+  color: #efcf8a;
+  background:
+    linear-gradient(90deg, #01161199, #bbcf9e24 28%, #02191054 75%, #000a),
+    linear-gradient(transparent 7%, #d9ae63 7% 7.5%, transparent 7.5% 9%, #d9ae63 9% 9.4%,
+      transparent 9.4% 90.6%, #d9ae63 90.6% 91%, transparent 91% 92.5%, #d9ae63 92.5% 93%, transparent 93%),
+    #092f26;
+}
+.noor .tooling {
+  position: absolute;
+  inset: 3.9% 6.6% 3.9% 13.6%;
+}
+.noor .tooling i {
+  position: absolute;
+  width: 17%;
+  aspect-ratio: 1;
+  background: url(./filigree.svg) center / contain no-repeat;
+}
+.noor .tooling i:nth-child(2) { right: 0; transform: scaleX(-1); }
+.noor .tooling i:nth-child(3) { bottom: 0; transform: scaleY(-1); }
+.noor .tooling i:nth-child(4) { bottom: 0; right: 0; transform: scale(-1); }
+.noor .imprint {
+  position: absolute;
+  inset: 9% 6% auto 13%;
+  display: grid;
+  justify-items: center;
   text-align: center;
+  color: #ffedbe;
+  text-shadow: 0 .32cqw .56cqw #041312, 0 1cqw 2.4cqw #051a19aa;
+}
+.noor .imprint [lang="ar"] {
+  font: 400 12.7cqw/1.56 var(--font-arabic), serif;
+  color: #ffdc8f;
+}
+.noor .imprint i {
+  width: 47%;
+  height: 2.7cqw;
+  margin: 1.6cqw 0 3cqw;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(90deg, transparent, #ffda8c 35%, transparent 46% 54%, #ffda8c 65%, transparent) center / 100% 1px no-repeat;
+}
+.noor .imprint i::after {
+  content: "";
+  width: 2.1cqw;
+  height: 2.1cqw;
+  background: #f4cf85;
+  transform: rotate(45deg);
+}
+.noor .imprint b {
+  font: 600 9.15cqw/1.05 var(--font-serif), serif;
+  letter-spacing: -.035em;
+}
+.noor .imprint small {
+  margin-top: 2.6cqw;
+  font: 600 italic 5.5cqw/1.18 var(--font-serif), serif;
+  color: #f7dfaa;
+}
+.noor .ribbon {
+  position: absolute;
+  top: 97%;
+  left: 77%;
+  width: 6.2%;
+  height: 9%;
+  background: linear-gradient(#000b, transparent 60%),
+    linear-gradient(90deg, #052b21, #1a674d 20%, #073827 67%, #1a5945 90%, #092418);
+  transform: rotate(-6deg);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 81%, 0 100%);
 }
 .noor .hero-books {
   position: absolute;
@@ -106,6 +194,10 @@
   margin-top: clamp(20px, 2.8vw, 44px);
   gap: 8px;
 }
+.noor .library-choice .library-play {
+  border-color: transparent;
+}
+.noor .library-play svg { width: 17px; fill: currentColor; stroke-width: 1; }
 .noor .library-choice h3 {
   font-size: clamp(24px, 2.5vw, 36px);
 }
@@ -140,27 +232,34 @@
   position: absolute;
   inset: 0;
 }
-.noor .volumes .kitab {
-  width: 44%;
-  height: 92%;
-  bottom: 7%;
-  left: 13%;
-  transform: perspective(145cqw) rotateY(-19deg);
-  transform-origin: left center;
+.noor .book-stack {
+  position: absolute;
+  inset: 0 35% 0 0;
 }
-.noor .volumes .kitab:first-child {
-  width: 39%;
-  height: 72%;
-  left: 0;
-  bottom: 14%;
-  filter: brightness(.86);
+.noor .book-stack .kitab {
+  width: 69%;
+  height: 90%;
+  bottom: 8%;
+  left: 20%;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: perspective(145cqw) rotateX(var(--pitch, 0deg)) rotateY(calc(-17deg + var(--yaw, 0deg)));
+}
+.noor .book-stack .kitab:not(:last-child) {
+  transform: perspective(145cqw) translate(-28%, -2%) rotateY(-24deg) scale(.82);
+}
+.noor .book-stack .kitab:not(:last-child) .binding {
+  filter: brightness(.76);
+}
+.noor .book-stack .kitab:nth-last-child(3) {
+  opacity: 0;
 }
 .noor .volumes .kitab::before {
   content: "";
   position: absolute;
-  inset: 1.5% -11% 1.5% 99%;
+  inset: 1.1% -10% 1.1% 99%;
   background: linear-gradient(90deg, #886541b5, transparent 35%, #e6b56966 80%, #4935239e),
-    repeating-linear-gradient(90deg, #dbc191 0 1px, #f5dbad 1px 3px);
+    repeating-linear-gradient(90deg, #d8bf96 0 1px, #f8e5c4 1px 3px);
   border-right: .7cqw solid #102e29;
   transform: perspective(32cqw) rotateY(20deg);
   transform-origin: left;
@@ -178,6 +277,7 @@
 }
 .noor .book-shelf button {
   font: 600 clamp(15px, 1.43vw, 21px)/1.22 var(--font-serif), serif;
+  position: relative;
   padding-bottom: 12px;
   border-bottom: 2px solid transparent;
   display: flex;
@@ -191,8 +291,11 @@
   box-shadow: 0 3px 6px #0002;
   transition: transform .32s ease;
 }
-.noor .book-shelf [aria-pressed="true"] {
+.noor .book-shelf[data-paused="true"] [aria-pressed="true"] {
   border-color: var(--gold);
+}
+.noor .book-shelf [aria-pressed="true"] {
+  border-color: var(--rule);
   color: var(--gold);
 }
 @media (hover: hover) {
@@ -212,11 +315,52 @@
   text-underline-offset: 4px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes bring-forward {
-    from { opacity: .6; translate: 6% 0; rotate: y 12deg; }
+  /* The same clock drives the underline and the change of book. */
+  @keyframes book-time { from { transform: scaleX(0); } }
+  .noor .book-clock {
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 2px;
+    background: var(--gold);
+    transform-origin: left;
+    animation: book-time 7.5s linear both;
   }
-  .noor .volumes .kitab:last-child {
-    animation: bring-forward .42s ease-out;
+  .noor .book-stack .kitab {
+    transition: transform .32s ease-out, scale .22s;
+  }
+  .noor .book-stack .kitab:not(:last-child) {
+    transition: transform .88s cubic-bezier(.22,.7,.22,1), opacity .4s .16s;
+  }
+  .noor .book-stack .binding {
+    transition: filter .72s ease;
+  }
+  @keyframes book-arrive {
+    from { opacity: 0; translate: 6% 1%; rotate: y -16deg; scale: .89; }
+    52% { opacity: 1; }
+    to { opacity: 1; translate: 0; rotate: y 0deg; scale: 1; }
+  }
+  .noor .book-stack .kitab:last-child {
+    animation: book-arrive .88s cubic-bezier(.24,.66,.2,1);
+  }
+  .noor .book-stack:active .kitab:last-child {
+    scale: .982;
+  }
+  .noor .book-stack .kitab:last-child .gilding {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: linear-gradient(110deg, transparent 29%, #ffefb423 48%, #fff8cf0d 56%, transparent 71%);
+    transform: translateX(var(--glint, 0%));
+    transition: transform .4s ease-out, opacity .4s;
+    animation: page-light 1.15s ease-out;
+  }
+  @keyframes page-light {
+    0% { transform: translateX(-80%); opacity: 0; }
+    52% { opacity: 1; }
+    100% { transform: translateX(80%); opacity: 0; }
+  }
+  @media (hover: hover) {
+    .noor .book-stack:hover .kitab:last-child .gilding { opacity: .72; }
   }
   @supports (animation-timeline: view()) {
     .noor .library-art {
@@ -241,9 +385,8 @@
     grid-template-columns: 45% 52%;
     column-gap: 3%;
   }
-  .noor .library-choice h3 {
-    font-size: 22px;
-  }
+  .noor .library-choice .arrows { gap: 4px; }
+  .noor .library-choice h3 { font-size: clamp(20px, 2.65vw, 24px); }
 }
 @media (max-width: 950px) {
   .noor .book-shelf {
@@ -320,4 +463,14 @@
     font-size: 13px;
     margin-top: 20px;
   }
+}
+
+@media (max-width: 480px) {
+  .noor .library-choice h3 { font-size: clamp(19px, 5.65vw, 25px); }
+  .noor .library-choice .circle { width: 42px; height: 42px; }
+  .noor .library-choice .arrows { gap: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .noor .library-choice .library-play { display: none; }
+  .noor .book-shelf [aria-pressed="true"] { border-color: var(--gold); }
 }
